@@ -6,6 +6,7 @@
 import { ALIGN_EDGES, align, bounds, distribute, groupMembers, normalizeGroups, scaleInto, units } from "../core/arrange.js";
 import { channelChoices } from "../core/frame.js";
 import { shapes, widgets } from "../core/registry.js";
+import { ROLES } from "../core/session.js";
 import { ANCHORS } from "../core/template.js";
 import { unitsFor, DIMENSIONS } from "../core/units.js";
 import { clear, h } from "./dom.js";
@@ -180,9 +181,9 @@ function dimensionOf(ref) {
   }
   const ch = state.session && state.session.channel(ref);
   if (ch) return ch.dimension || "none";
-  const role = ref.startsWith("@") ? ref.slice(1) : null;
-  const guess = { speed: "speed", distance: "distance", altitude: "distance", lat_g: "accel", lon_g: "accel", combined_g: "accel", rpm: "rpm", throttle: "percent", brake: "percent", coolant_temp: "temperature", oil_temp: "temperature", steering: "angle", heading: "angle", lean: "angle" }[role];
-  return guess && DIMENSIONS[guess] ? guess : "none";
+  // A role the loaded data doesn't have: its usual dimension, so the unit list still fits.
+  const role = ref.startsWith("@") ? ROLES[ref.slice(1)] : null;
+  return role && DIMENSIONS[role.dimension] ? role.dimension : "none";
 }
 
 // ── Arrange (alignment, groups, several elements) ────────────────────────────

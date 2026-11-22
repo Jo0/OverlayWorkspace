@@ -3,27 +3,71 @@
 // Times are seconds since the Unix epoch (floats), so data from different
 // devices and video clocks can be lined up on one timeline.
 
+/** The four corners of a car, for per-wheel and per-tire roles ("wheel_speed_fl"). */
+export const CORNERS = [
+  { id: "fl", label: "Front left" },
+  { id: "fr", label: "Front right" },
+  { id: "rl", label: "Rear left" },
+  { id: "rr", label: "Rear right" },
+];
+
+/** Zones across a tire's tread, for infrared tire temperature sensors
+ *  ("tire_temp_fl_inner"). Inner is the side nearer the car's center. */
+export const TIRE_ZONES = [
+  { id: "inner", label: "inner" },
+  { id: "middle", label: "middle" },
+  { id: "outer", label: "outer" },
+];
+
+/** What a role is about, in the order the channel picker lists them. */
+export const ROLE_GROUPS = {
+  motion: "Speed and motion",
+  position: "Position",
+  driver: "Driver inputs",
+  engine: "Engine",
+  wheels: "Wheels",
+  tires: "Tires",
+};
+
 /** Well-known channel roles. Templates refer to channels by role ("@speed")
  *  so they work with any importer; importers tag their channels with these. */
 export const ROLES = {
-  speed: { label: "Speed", dimension: "speed" },
-  latitude: { label: "Latitude", dimension: "angle" },
-  longitude: { label: "Longitude", dimension: "angle" },
-  altitude: { label: "Altitude", dimension: "distance" },
-  heading: { label: "Heading", dimension: "angle" },
-  distance: { label: "Distance", dimension: "distance" },
-  lat_g: { label: "Lateral G", dimension: "accel" },
-  lon_g: { label: "Longitudinal G", dimension: "accel" },
-  combined_g: { label: "Combined G", dimension: "accel" },
-  lean: { label: "Lean angle", dimension: "angle" },
-  rpm: { label: "Engine RPM", dimension: "rpm" },
-  throttle: { label: "Throttle", dimension: "percent" },
-  brake: { label: "Brake", dimension: "percent" },
-  steering: { label: "Steering angle", dimension: "angle" },
-  gear: { label: "Gear", dimension: "none" },
-  coolant_temp: { label: "Coolant temp", dimension: "temperature" },
-  oil_temp: { label: "Oil temp", dimension: "temperature" },
+  speed: { label: "Speed", dimension: "speed", group: "motion" },
+  can_speed: { label: "Speed (car's own)", dimension: "speed", group: "motion" },
+  lat_g: { label: "Lateral G", dimension: "accel", group: "motion" },
+  lon_g: { label: "Longitudinal G", dimension: "accel", group: "motion" },
+  combined_g: { label: "Combined G", dimension: "accel", group: "motion" },
+  yaw_rate: { label: "Yaw rate", dimension: "angular_rate", group: "motion" },
+  lean: { label: "Lean angle", dimension: "angle", group: "motion" },
+  latitude: { label: "Latitude", dimension: "angle", group: "position" },
+  longitude: { label: "Longitude", dimension: "angle", group: "position" },
+  altitude: { label: "Altitude", dimension: "distance", group: "position" },
+  heading: { label: "Heading", dimension: "angle", group: "position" },
+  distance: { label: "Distance", dimension: "distance", group: "position" },
+  throttle: { label: "Throttle", dimension: "percent", group: "driver" },
+  brake: { label: "Brake", dimension: "percent", group: "driver" },
+  brake_pressure: { label: "Brake pressure", dimension: "pressure", group: "driver" },
+  steering: { label: "Steering angle", dimension: "angle", group: "driver" },
+  gear: { label: "Gear", dimension: "none", group: "driver" },
+  rpm: { label: "Engine RPM", dimension: "rpm", group: "engine" },
+  coolant_temp: { label: "Coolant temp", dimension: "temperature", group: "engine" },
+  oil_temp: { label: "Oil temp", dimension: "temperature", group: "engine" },
 };
+for (const c of CORNERS) {
+  ROLES[`wheel_speed_${c.id}`] = { label: `Wheel speed ${c.label.toLowerCase()}`, dimension: "speed", group: "wheels", corner: c.id };
+}
+for (const c of CORNERS) {
+  ROLES[`tire_pressure_${c.id}`] = { label: `Tire pressure ${c.label.toLowerCase()}`, dimension: "pressure", group: "tires", corner: c.id };
+}
+for (const c of CORNERS) {
+  ROLES[`tire_temp_${c.id}`] = { label: `Tire temp ${c.label.toLowerCase()}`, dimension: "temperature", group: "tires", corner: c.id };
+  for (const z of TIRE_ZONES) {
+    ROLES[`tire_temp_${c.id}_${z.id}`] = { label: `Tire temp ${c.label.toLowerCase()}, ${z.label}`, dimension: "temperature", group: "tires", corner: c.id, zone: z.id };
+  }
+}
+
+// Value ranges, worked out once per channel (for the channel picker).
+const STATS = new WeakMap();
 
 export class Channel {
   /**
@@ -71,6 +115,18 @@ export class Channel {
     if (dt > this.maxGap) return NaN;
     const a = dt > 0 ? (t - ts[i]) / dt : 0;
     return vs[i] + a * (vs[i + 1] - vs[i]);
+  }
+
+  /** { min, max, constant } over the finite values; worked out once. */
+  stats() {
+    let st = STATS.get(this);
+    if (!st) {
+      let min = Infinity, max = -Infinity;
+      for (const v of this.values) if (Number.isFinite(v)) { if (v < min) min = v; if (v > max) max = v; }
+      st = min <= max ? { min, max, constant: min === max } : { min: NaN, max: NaN, constant: true };
+      STATS.set(this, st);
+    }
+    return st;
   }
 
   /** Value of the sample at or before t, without interpolation (for gears etc). */

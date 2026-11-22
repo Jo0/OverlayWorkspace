@@ -83,6 +83,9 @@ test("units and formatting", () => {
   assert.equal(formatDelta(-0.004), "0.00");
   assert.ok(Math.abs(convert(10, "speed", "mph") - 22.369) < 0.001);
   assert.ok(Math.abs(convert(100, "temperature", "°F") - 212) < 1e-9);
+  assert.ok(Math.abs(convert(220, "pressure", "psi") - 31.908) < 0.001, "kPa to psi");
+  assert.equal(convert(220, "pressure", "bar"), 2.2);
+  assert.ok(Math.abs(convert(57.29578, "angular_rate", "rad/s") - 1) < 1e-6);
 });
 
 test("placeElement keeps anchors when the output aspect changes", () => {

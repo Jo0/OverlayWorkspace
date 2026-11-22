@@ -9,7 +9,7 @@
 import { importers } from "../core/registry.js";
 import { Channel, Session } from "../core/session.js";
 import { normalizeValues } from "../core/units.js";
-import { ENGINE_ROLE_PATTERNS } from "../core/roles.js";
+import { ENGINE_ROLE_PATTERNS, guessCornerRole } from "../core/roles.js";
 
 // Column name → role. First column with a given role wins (GPS before calc).
 const ROLE_BY_NAME = {
@@ -147,7 +147,13 @@ export function parseRaceChronoV3(text, { fileName = "" } = {}) {
     const tArr = cd.t.slice(0, cd.n);
     const { dimension, unit } = normalizeValues(values, cd.unit);
     let role = ROLE_BY_NAME[cd.name];
-    if (!role) for (const [re, r] of ROLE_PATTERNS) if (re.test(cd.name)) { role = r; break; }
+    // The car's own speed from a CAN/OBD device ("100: canbus"), next to GPS speed.
+    if (cd.name === "speed" && /can|obd/i.test(cd.source)) role = "can_speed";
+    if (!role) {
+      const corner = guessCornerRole(cd.name);
+      if (corner) role = corner.role;
+      else for (const [re, r] of ROLE_PATTERNS) if (re.test(cd.name)) { role = r; break; }
+    }
     if (role && usedRoles.has(role)) role = undefined;
     if (role) usedRoles.add(role);
     // A channel's own sample spacing sets what counts as a gap (dropouts).

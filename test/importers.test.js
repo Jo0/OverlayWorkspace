@@ -177,3 +177,40 @@ test("role guesses from column names", () => {
   for (const [name, role] of Object.entries(cases)) assert.equal(guessRole(name), role, name);
   assert.ok(Math.abs(bearing(at(0, 0), at(100, 0)) - 90) < 0.01);
 });
+
+test("per-corner role guesses: wheel speeds, tire pressures, tire temps with zones", () => {
+  const cases = {
+    wheel_speed_fl: "wheel_speed_fl", "Wheel Speed RR (km/h)": "wheel_speed_rr", LF_WheelSpd: "wheel_speed_fl",
+    "TPMS FR": "tire_pressure_fr", "Tire pressure rear left": "tire_pressure_rl",
+    tire_temp_rr: "tire_temp_rr", "Tyre Temp Front Left Inner": "tire_temp_fl_inner", tire_temp_fr_mid: "tire_temp_fr_middle", "IR temp RL out": "tire_temp_rl_outer",
+    // About one corner but not a known quantity: no role, and not "@brake".
+    brake_temp_fl: undefined,
+    brake_pressure: "brake_pressure", brake_pos: "brake", yaw_rate: "yaw_rate", "Vehicle Speed": "can_speed",
+    // Names that only look like corners.
+    digital_rear_3: undefined, "Fuel flow": undefined,
+  };
+  for (const [name, role] of Object.entries(cases)) assert.equal(guessRole(name), role, name);
+});
+
+test("RaceChrono CSV v3 with CAN-bus columns: roles by source, CAN units", () => {
+  const names = "timestamp,fragment_id,lap_number,elapsed_time,latitude,longitude,speed,lateral_acc,speed,brake_pos,brake_pressure,coolant_temp,lateral_acc,speed,wheel_speed_fl,wheel_speed_rr,yaw_rate,digital_rear_1";
+  const units = "unix time,,,s,deg,deg,m/s,G,m/s,%,kPa,.C,G,m/s,m/s,m/s,deg/s,";
+  const src = ",,,,200: gps,200: gps,200: gps,calc,calc,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus";
+  const rows = Array.from({ length: 10 }, (_, i) => `${1_700_000_000 + i * 0.1},0,,${i * 0.1},40,-100,20,0.5,20,10,1000,90,0.6,19.5,19.4,21,-12,0`);
+  const csv = ["This file is created using RaceChrono Pro v10.3.3 ( http://racechrono.com/ ).", "Format,3", "", names, units, src, ...rows].join("\n");
+  const s = parseRaceChronoV3(csv);
+  const role = (r) => s.channel(`@${r}`);
+  assert.equal(role("speed").source, "200: gps", "GPS speed keeps @speed");
+  assert.equal(role("can_speed").id, "speed#3");
+  assert.equal(role("lat_g").source, "calc", "first lateral_acc wins");
+  assert.equal(s.channel("lateral_acc#2").role, undefined);
+  assert.equal(role("brake").id, "brake_pos");
+  assert.equal(role("brake_pressure").dimension, "pressure");
+  assert.equal(role("coolant_temp").dimension, "temperature", '".C" is Celsius');
+  assert.equal(role("yaw_rate").dimension, "angular_rate");
+  assert.equal(role("wheel_speed_fl").dimension, "speed");
+  assert.ok(role("wheel_speed_rr"));
+  assert.equal(s.channel("digital_rear_1").role, undefined);
+  assert.equal(s.channel("digital_rear_1").stats().constant, true);
+  assert.deepEqual({ ...role("wheel_speed_rr").stats() }, { min: 21, max: 21, constant: true });
+});

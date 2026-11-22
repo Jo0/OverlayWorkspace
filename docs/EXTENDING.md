@@ -55,12 +55,16 @@ Rules:
 
 - **Times** are Unix seconds (floats). That's what lets video, data and other
   devices line up.
-- **Values** go to the dimension's base unit: m/s, m, G, deg, °C, %, rpm. Use
+- **Values** go to the dimension's base unit: m/s, m, G, deg, deg/s, kPa, °C, %, rpm. Use
   `normalizeValues()` (`src/core/units.js`) and the units list there.
 - **Roles** (`ROLES` in `session.js`) are how templates find channels: a
   widget prop `"@speed"` means "the channel with role speed". Tag what you
   can: speed, latitude, longitude, distance, lat_g, lon_g, rpm, throttle,
   brake, gear, steering... Without a distance channel, timing integrates speed.
+  Per-corner roles end in `_fl`, `_fr`, `_rl`, `_rr`: `wheel_speed_fl`,
+  `tire_pressure_fl`, `tire_temp_fl`, and for infrared tire sensors
+  `tire_temp_fl_inner` / `_middle` / `_outer` (inner = nearer the car's center).
+  GPS speed is `speed`; the car's own (CAN/OBD) speed is `can_speed`.
 - **Laps** need `start`/`end`. For a point-to-point stage, the stage is a "lap".
 - **No laps in the format?** If the file has timing gates (VBO's
   `[laptiming]`), turn them into `{ start, finish }` gates and call
@@ -68,7 +72,8 @@ Rules:
   `session.gates` so the Start/finish lines dialog shows them. Otherwise return
   no laps: the user places lines on the track and laps are found then.
 - **Roles from column names:** `guessRole(name)` (`src/core/roles.js`) knows
-  the usual spellings (`velocity kmh`, `Speed (MPH)`, `latacc`, `Engine RPM`...).
+  the usual spellings (`velocity kmh`, `Speed (MPH)`, `latacc`, `Engine RPM`,
+  `Tyre Temp Front Left Inner`, `TPMS FR`...).
   Give each role to one channel only.
 - **Sessions split across files:** add `parseMany(files, ctx)`, or leave it
   out and the files are parsed one by one and joined with `mergeSessions()`
