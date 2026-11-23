@@ -26,7 +26,8 @@ test("channels grouped by device; diagnostics, constants and missing roles close
   assert.deepEqual(groups.filter((x) => !x.closed).map((x) => x.label), ["GPS", "Calculated", "CAN bus", "Lap timing"]);
   const values = (id) => g(id).entries.map((e) => e.value);
   assert.ok(values("source:GPS").includes("@speed"), "a channel holding a role is picked as the role");
-  assert.ok(values("source:CAN bus").includes("lateral_acc#2"), "one without a role is picked by id");
+  assert.ok(values("source:CAN bus").includes("@lat_g"), "the car's accelerometer holds @lat_g");
+  assert.ok(values("source:Calculated").includes("lateral_acc"), "one without a role is picked by id");
   assert.ok(values("source:CAN bus").includes("@wheel_speed_rl"));
   assert.deepEqual(values("diagnostics"), ["satellites"]);
   assert.deepEqual(values("constant"), ["digital_rear_1"]);

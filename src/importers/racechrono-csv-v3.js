@@ -24,6 +24,8 @@ const ROLE_BY_NAME = {
   combined_acc: "combined_g",
   lean_angle: "lean",
 };
+// Roles a car's CAN/OBD channel takes over from GPS-calculated ones.
+const PREFER_CAR = new Set(["lat_g", "lon_g", "combined_g"]);
 // Looser patterns for channels whose names depend on the user's CAN/OBD setup.
 const ROLE_PATTERNS = ENGINE_ROLE_PATTERNS;
 const SKIP = new Set(["timestamp", "fragment_id", "lap_number", "elapsed_time"]);
@@ -139,6 +141,11 @@ export function parseRaceChronoV3(text, { fileName = "" } = {}) {
     }
   }
 
+  // G from the car's own accelerometer (a CAN/OBD source) wins over the G
+  // RaceChrono calculates from GPS: that one is heavily filtered, so it runs
+  // late and reads peaks low. The calculated channels stay pickable by id.
+  const fromCar = (cd) => /can|obd/i.test(cd.source);
+  const carG = new Set(cols.filter((cd) => cd && cd.n > 0 && PREFER_CAR.has(ROLE_BY_NAME[cd.name]) && fromCar(cd)).map((cd) => ROLE_BY_NAME[cd.name]));
   const usedRoles = new Set();
   const channels = [];
   for (const cd of cols) {
@@ -148,7 +155,8 @@ export function parseRaceChronoV3(text, { fileName = "" } = {}) {
     const { dimension, unit } = normalizeValues(values, cd.unit);
     let role = ROLE_BY_NAME[cd.name];
     // The car's own speed from a CAN/OBD device ("100: canbus"), next to GPS speed.
-    if (cd.name === "speed" && /can|obd/i.test(cd.source)) role = "can_speed";
+    if (cd.name === "speed" && fromCar(cd)) role = "can_speed";
+    if (carG.has(role) && !fromCar(cd)) role = undefined;
     if (!role) {
       const corner = guessCornerRole(cd.name);
       if (corner) role = corner.role;

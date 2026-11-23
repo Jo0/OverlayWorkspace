@@ -202,8 +202,8 @@ test("RaceChrono CSV v3 with CAN-bus columns: roles by source, CAN units", () =>
   const role = (r) => s.channel(`@${r}`);
   assert.equal(role("speed").source, "200: gps", "GPS speed keeps @speed");
   assert.equal(role("can_speed").id, "speed#3");
-  assert.equal(role("lat_g").source, "calc", "first lateral_acc wins");
-  assert.equal(s.channel("lateral_acc#2").role, undefined);
+  assert.equal(role("lat_g").id, "lateral_acc#2", "the car's accelerometer wins over GPS-calculated G");
+  assert.equal(s.channel("lateral_acc").role, undefined);
   assert.equal(role("brake").id, "brake_pos");
   assert.equal(role("brake_pressure").dimension, "pressure");
   assert.equal(role("coolant_temp").dimension, "temperature", '".C" is Celsius');
@@ -213,4 +213,8 @@ test("RaceChrono CSV v3 with CAN-bus columns: roles by source, CAN units", () =>
   assert.equal(s.channel("digital_rear_1").role, undefined);
   assert.equal(s.channel("digital_rear_1").stats().constant, true);
   assert.deepEqual({ ...role("wheel_speed_rr").stats() }, { min: 21, max: 21, constant: true });
+
+  // Without a CAN accelerometer, the calculated G keeps the role.
+  const noCan = parseRaceChronoV3(csv.replace("100: canbus,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus", "100: canbus,100: canbus,100: canbus,calc2,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus"));
+  assert.equal(noCan.channel("@lat_g").id, "lateral_acc");
 });

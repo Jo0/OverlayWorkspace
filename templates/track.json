@@ -23,6 +23,6 @@
     { "id": "rpm", "type": "bar", "name": "RPM", "x": 1420, "y": 1950, "w": 1000, "h": 110, "anchor": "bc",
       "props": { "channel": "@rpm", "unit": "rpm", "min": 0, "max": 7500, "orientation": "horizontal", "label": "RPM", "fill": "accent", "segments": 20, "showValue": true } },
     { "id": "g", "type": "gcircle", "name": "G-force", "x": 3240, "y": 1460, "w": 500, "h": 500, "anchor": "br",
-      "props": { "max": 1.5 } }
+      "props": { "max": 1.5, "smoothing": 0.3 } }
   ]
 }

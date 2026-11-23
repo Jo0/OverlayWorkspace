@@ -64,7 +64,10 @@ Rules:
   Per-corner roles end in `_fl`, `_fr`, `_rl`, `_rr`: `wheel_speed_fl`,
   `tire_pressure_fl`, `tire_temp_fl`, and for infrared tire sensors
   `tire_temp_fl_inner` / `_middle` / `_outer` (inner = nearer the car's center).
-  GPS speed is `speed`; the car's own (CAN/OBD) speed is `can_speed`.
+  GPS speed is `speed`; the car's own (CAN/OBD) speed is `can_speed`. For
+  G it's the other way round: `lat_g`, `lon_g` and `combined_g` go to the
+  car's accelerometer when there is one (on time, true peaks; pair it with
+  smoothing), and to G calculated from GPS otherwise.
 - **Laps** need `start`/`end`. For a point-to-point stage, the stage is a "lap".
 - **No laps in the format?** If the file has timing gates (VBO's
   `[laptiming]`), turn them into `{ start, finish }` gates and call
