@@ -9,3 +9,4 @@ import "./map.js";
 import "./trace.js";
 import "./wheels.js";
 import "./steering.js";
+import "./yaw.js";

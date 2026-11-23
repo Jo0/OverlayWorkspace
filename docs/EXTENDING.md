@@ -68,6 +68,9 @@ Rules:
   G it's the other way round: `lat_g`, `lon_g` and `combined_g` go to the
   car's accelerometer when there is one (on time, true peaks; pair it with
   smoothing), and to G calculated from GPS otherwise.
+- **Worked-out channels:** `src/core/yaw.js` adds `yaw_target`, `balance` and
+  `slide` (source `"derived"`) to a session with steering and yaw rate when
+  it's loaded. Importers don't need to do anything for them.
 - **Laps** need `start`/`end`. For a point-to-point stage, the stage is a "lap".
 - **No laps in the format?** If the file has timing gates (VBO's
   `[laptiming]`), turn them into `{ start, finish }` gates and call

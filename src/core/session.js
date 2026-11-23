@@ -38,6 +38,10 @@ export const ROLES = {
   lon_g: { label: "Longitudinal G", dimension: "accel", group: "motion" },
   combined_g: { label: "Combined G", dimension: "accel", group: "motion" },
   yaw_rate: { label: "Yaw rate", dimension: "angular_rate", group: "motion" },
+  // Worked out from other channels (src/core/yaw.js), not recorded.
+  yaw_target: { label: "Yaw rate the steering asks for", dimension: "angular_rate", group: "motion" },
+  balance: { label: "Balance (+ oversteer, − understeer)", dimension: "angular_rate", group: "motion" },
+  slide: { label: "Slide (rotation beyond the car's path)", dimension: "angular_rate", group: "motion" },
   lean: { label: "Lean angle", dimension: "angle", group: "motion" },
   latitude: { label: "Latitude", dimension: "angle", group: "position" },
   longitude: { label: "Longitude", dimension: "angle", group: "position" },

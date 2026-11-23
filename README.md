@@ -22,6 +22,11 @@ alpha matte that any editor (or ffmpeg) can put over your footage.
 - **Smoothing per element.** Gauges, the G circle and trace lines can average
   a jittery channel (the car's own accelerometer) over a set time, centered
   so it isn't delayed.
+- **Understeer and oversteer from a yaw rate sensor.** With steering angle and
+  yaw rate in the data, the app learns how the car usually answers the wheel
+  and works out `@balance` (rotation beyond or short of that) and `@slide`
+  (rotation beyond the car's path), for the balance meter, the rotation
+  element, or any trace or gauge.
 - **Themes.** Named colors, font roles, panel shapes, text outline and shadow.
   Change them per template, or per element with a style override. Pick fonts
   from Google Fonts (previewed in the picker) or your installed fonts, and save
@@ -258,7 +263,7 @@ src/main.js               startup: loads templates/themes, builds the UI
 src/config.js             per-deployment settings (support link, source link)
 src/core/                 data model, timing, units, templates, themes, registries
 src/importers/            one file per data format (RaceChrono CSV v3 so far)
-src/widgets/              overlay elements (readout, timer, delta, delta pane, dial, bar, trace graph, G circle, map, wheels and tires, steering wheel, text, shape, image)
+src/widgets/              overlay elements (readout, timer, delta, delta pane, dial, bar, trace graph, G circle, map, wheels and tires, steering wheel, balance meter, rotation, text, shape, image)
 src/render/               renderer, drawing helpers, panel shapes
 src/export/               WebCodecs exporter, MP4 writer, file sinks
 src/video/                video recording time, camera GPS tracks (DJI, GoPro GPMF), NMEA reader
@@ -309,6 +314,8 @@ startup (same-origin paths only).
       channel picker grouped by device
 - [x] Wheels and tires element: wheelspin and lockup from wheel speeds
 - [x] Steering wheel element (direction worked out from wheel speeds)
+- [x] Yaw rate: balance (understeer/oversteer) and slide channels worked out
+      from steering, yaw rate and lateral G; balance meter and rotation elements
 - [ ] Tire pressure (TPMS) and infrared tire temperature data: the wheels
       element and roles are ready, waiting on a sensor and a sample file
 - [ ] Logo tint: recolor a one-colour logo to a theme color, so it follows

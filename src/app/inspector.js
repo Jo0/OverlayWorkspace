@@ -144,7 +144,7 @@ function propField(el, p) {
     case "color":
       return row(p.label, colorInput(val, set));
     case "channel":
-      return row(p.label, channelField(val, (v) => { set(v); build(); }));
+      return row(p.label, channelField(val, (v) => { set(v); build(); }), p.hint);
     case "cornerChannel":
       return row(p.label, channelField(val, (v) => { set(v); build(); }, { corner: true }), "{c} stands for fl, fr, rl, rr; {z} for inner, middle, outer.");
     case "unit": {

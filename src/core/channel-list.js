@@ -11,7 +11,7 @@ import { VIRTUAL_CHANNELS } from "./frame.js";
 export function sourceLabel(source) {
   const s = String(source || "").replace(/^\s*\d+\s*:\s*/, "").trim();
   if (!s) return "Data";
-  const known = { gps: "GPS", calc: "Calculated", canbus: "CAN bus", can: "CAN bus", obd: "OBD-II", obdii: "OBD-II", csv: "Data", vbo: "Data" };
+  const known = { gps: "GPS", calc: "Calculated", canbus: "CAN bus", can: "CAN bus", obd: "OBD-II", obdii: "OBD-II", csv: "Data", vbo: "Data", derived: "Worked out from other channels" };
   return known[s.toLowerCase()] || s[0].toUpperCase() + s.slice(1);
 }
 
