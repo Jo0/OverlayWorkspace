@@ -193,10 +193,11 @@ test("per-corner role guesses: wheel speeds, tire pressures, tire temps with zon
 });
 
 test("RaceChrono CSV v3 with CAN-bus columns: roles by source, CAN units", () => {
-  const names = "timestamp,fragment_id,lap_number,elapsed_time,latitude,longitude,speed,lateral_acc,speed,brake_pos,brake_pressure,coolant_temp,lateral_acc,speed,wheel_speed_fl,wheel_speed_rr,yaw_rate,digital_rear_1";
-  const units = "unix time,,,s,deg,deg,m/s,G,m/s,%,kPa,.C,G,m/s,m/s,m/s,deg/s,";
-  const src = ",,,,200: gps,200: gps,200: gps,calc,calc,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus";
-  const rows = Array.from({ length: 10 }, (_, i) => `${1_700_000_000 + i * 0.1},0,,${i * 0.1},40,-100,20,0.5,20,10,1000,90,0.6,19.5,19.4,21,-12,0`);
+  const names = "timestamp,fragment_id,lap_number,elapsed_time,latitude,longitude,speed,lateral_acc,speed,brake_pos,brake_pressure,coolant_temp,lateral_acc,speed,wheel_speed_fl,wheel_speed_rr,yaw_rate,digital_rear_1,gear";
+  const units = "unix time,,,s,deg,deg,m/s,G,m/s,%,kPa,.C,G,m/s,m/s,m/s,deg/s,,";
+  const src = ",,,,200: gps,200: gps,200: gps,calc,calc,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus,100: canbus";
+  // Gear as the packed CAN frame sends it: 0 = neutral, 1-6.
+  const rows = Array.from({ length: 10 }, (_, i) => `${1_700_000_000 + i * 0.1},0,,${i * 0.1},40,-100,20,0.5,20,10,1000,90,0.6,19.5,19.4,21,-12,0,${i < 5 ? 2 : 3}`);
   const csv = ["This file is created using RaceChrono Pro v10.3.3 ( http://racechrono.com/ ).", "Format,3", "", names, units, src, ...rows].join("\n");
   const s = parseRaceChronoV3(csv);
   const role = (r) => s.channel(`@${r}`);
@@ -212,6 +213,8 @@ test("RaceChrono CSV v3 with CAN-bus columns: roles by source, CAN units", () =>
   assert.ok(role("wheel_speed_rr"));
   assert.equal(s.channel("digital_rear_1").role, undefined);
   assert.equal(s.channel("digital_rear_1").stats().constant, true);
+  assert.equal(role("gear").id, "gear");
+  assert.equal(role("gear").stepAt(1_700_000_000 + 0.45), 2, "gears step, never blend");
   assert.deepEqual({ ...role("wheel_speed_rr").stats() }, { min: 21, max: 21, constant: true });
 
   // Without a CAN accelerometer, the calculated G keeps the role.

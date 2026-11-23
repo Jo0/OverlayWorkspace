@@ -318,7 +318,8 @@ startup (same-origin paths only).
       from steering, yaw rate and lateral G; balance meter and rotation elements
 - [x] Shift lights, sector times (purple/green/yellow), run list, ghost on the
       track map, comparison graph by distance with time gained/lost
-- [ ] Gear from RPM and speed when the car doesn't send one (needs the gear ratios)
+- [ ] Gear: the BRZ's packed CAN frame gains it in the next firmware (0 =
+      neutral, 1-6); shift lights show it once a session has a `gear` channel
 - [ ] Tire pressure (TPMS) and infrared tire temperature data: the wheels
       element and roles are ready, waiting on a sensor and a sample file
 - [ ] Logo tint: recolor a one-colour logo to a theme color, so it follows
