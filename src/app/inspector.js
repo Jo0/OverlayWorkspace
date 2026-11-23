@@ -4,13 +4,14 @@
 // template settings and theme overrides.
 
 import { ALIGN_EDGES, align, bounds, distribute, groupMembers, normalizeGroups, scaleInto, units } from "../core/arrange.js";
-import { channelChoices } from "../core/frame.js";
+import { cornerRef } from "../core/channel-list.js";
 import { shapes, widgets } from "../core/registry.js";
 import { ROLES } from "../core/session.js";
 import { ANCHORS } from "../core/template.js";
 import { unitsFor, DIMENSIONS } from "../core/units.js";
 import { clear, h } from "./dom.js";
-import { checkbox, colorInput, datalistInput, numberInput, row, selectInput, textArea, textInput } from "./inputs.js";
+import { channelField } from "./channel-picker.js";
+import { checkbox, colorInput, numberInput, row, selectInput, textArea, textInput } from "./inputs.js";
 import { buildThemeEditor } from "./theme-editor.js";
 import { commitSoon, emit, history, on, selected, selectedElements, setSelection, state, applyComparison } from "./state.js";
 
@@ -143,7 +144,9 @@ function propField(el, p) {
     case "color":
       return row(p.label, colorInput(val, set));
     case "channel":
-      return row(p.label, datalistInput(val, channelChoices(state.session), (v) => { set(v); build(); }), "@role (works with any data source), a column name, or timing.*");
+      return row(p.label, channelField(val, (v) => { set(v); build(); }));
+    case "cornerChannel":
+      return row(p.label, channelField(val, (v) => { set(v); build(); }, { corner: true }), "{c} stands for fl, fr, rl, rr; {z} for inner, middle, outer.");
     case "unit": {
       const ch = el.props[p.of || "channel"];
       const dim = dimensionOf(ch);
@@ -176,6 +179,7 @@ function propField(el, p) {
 
 function dimensionOf(ref) {
   if (!ref) return "none";
+  if (ref.includes("{c}")) ref = cornerRef(ref, "fl", "middle"); // a per-corner pattern: any corner says it
   if (ref.startsWith("timing.")) {
     return { "timing.progress": "percent", "timing.distance": "distance", "timing.remaining": "distance", "timing.lap": "none" }[ref] || "time";
   }

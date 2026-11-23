@@ -275,3 +275,26 @@ ul.formats { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 
 ul.formats .tested { margin-top: 2px; }
 ul.formats .tested.real { color: var(--ok); }
 ul.formats .tested.partial, ul.formats .tested.untested { color: var(--warn); }
+
+/* Channel picker (inspector channel fields) */
+.chan-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.chan-browse { padding: 4px 9px; }
+.chan-status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chan-pop { position: fixed; z-index: 50; display: flex; flex-direction: column; background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); overflow: hidden; }
+.chan-search { margin: 8px; }
+.chan-list { overflow-y: auto; padding: 0 4px 4px; flex: 1; min-height: 0; }
+.chan-group-head { display: flex; align-items: center; gap: 6px; width: 100%; background: none; border: 0; border-radius: 0; padding: 7px 6px 4px; color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; text-align: left; cursor: pointer; }
+.chan-caret::before { content: "▾"; display: inline-block; width: 10px; }
+.chan-group.closed .chan-caret::before { content: "▸"; }
+.chan-group.closed .chan-group-body { display: none; }
+.chan-count { margin-left: auto; font-weight: 400; }
+.chan-item { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; border-radius: var(--radius); padding: 5px 8px; text-align: left; cursor: pointer; }
+.chan-item:hover, .chan-item.active { background: var(--bg-3); }
+.chan-item.current { box-shadow: inset 2px 0 0 var(--accent); }
+.chan-item.missing .chan-title { color: var(--muted); }
+.chan-main { display: grid; min-width: 0; flex: 1; }
+.chan-title { display: flex; align-items: center; gap: 6px; }
+.chan-badge { font-size: 10px; color: var(--accent); border: 1px solid var(--accent-2); border-radius: 4px; padding: 0 4px; font-family: var(--mono); }
+.chan-sub { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chan-value { color: var(--text); font-size: 12px; white-space: nowrap; }
+.chan-foot { padding: 6px 10px; border-top: 1px solid var(--line); }

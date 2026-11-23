@@ -68,15 +68,3 @@ function timingValue(tc, ref) {
     default: return NaN;
   }
 }
-
-/** Every channel reference a template could pick from, for the inspector. */
-export function channelChoices(session) {
-  const out = [];
-  if (session) {
-    const roles = [...session.byRole.keys()];
-    for (const r of roles) out.push({ value: `@${r}`, label: `@${r} (${session.byRole.get(r).name})` });
-    for (const c of session.channels) out.push({ value: c.id, label: c.source ? `${c.name} [${c.source}]` : c.name });
-  }
-  for (const [id, v] of Object.entries(VIRTUAL_CHANNELS)) out.push({ value: id, label: v.label });
-  return out;
-}

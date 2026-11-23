@@ -44,13 +44,6 @@ export function selectInput(options, value, onChange, allowMissing = false) {
 }
 
 let listCounter = 0;
-export function datalistInput(value, choices, onChange) {
-  const id = `dl-${++listCounter}`;
-  const i = h("input", { type: "text", value: value ?? "", list: id });
-  const dl = h("datalist", { id }, choices.map((c) => h("option", { value: c.value }, c.label)));
-  i.addEventListener("change", () => onChange(i.value.trim()));
-  return h("div", {}, i, dl);
-}
 
 /** A color reference: theme color name or CSS color, with a swatch and picker. */
 export function colorInput(value, onChange, allowNames = true) {
