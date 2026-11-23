@@ -132,6 +132,11 @@ What `draw` gets:
     is `@role`, a channel id, or a virtual timing channel: `timing.elapsed`,
     `timing.delta`, `timing.predicted`, `timing.last`, `timing.best`,
     `timing.lap`, `timing.progress`, `timing.distance`, `timing.remaining`, and `timing.target` (the comparison lap's time: best, theoretical or chosen).
+  - `frame.value(ref, smoothing)`: the same, averaged over `smoothing`
+    seconds centered on the time (no delay; gaps aren't averaged across).
+    Give channel elements a `P.smoothing()` prop and pass it through.
+  - `frame.channel(ref, smoothing)`: the `Channel` itself (smoothed when
+    `smoothing` is above 0), for drawing history such as trails and traces.
   - `frame.timing`: the full lap context (state, lap, last, best,
     comparison...).
   - `frame.deltaFor(mode)`: the delta against `"session"`, `"so-far"`,

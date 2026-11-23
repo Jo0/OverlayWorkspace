@@ -14,11 +14,12 @@ widgets.register({
   defaults: {
     w: 560,
     h: 300,
-    props: { channel: "@speed", unit: "mph", decimals: 0, digits: 3, label: "MPH", align: "center", color: "text", labelColor: "muted", panel: true, labelPosition: "below" },
+    props: { channel: "@speed", unit: "mph", decimals: 0, digits: 3, label: "MPH", align: "center", color: "text", labelColor: "muted", panel: true, labelPosition: "below", smoothing: 0 },
   },
   props: [
     P.channel(),
     P.unit(),
+    P.smoothing(),
     P.decimals,
     { key: "digits", label: "Size for digits", type: "number", min: 1, max: 6, step: 1 },
     P.label,

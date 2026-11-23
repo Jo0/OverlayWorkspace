@@ -68,6 +68,44 @@ for (const c of CORNERS) {
 
 // Value ranges, worked out once per channel (for the channel picker).
 const STATS = new WeakMap();
+// Smoothed copies, per channel and width (Channel.smoothed).
+const SMOOTHED = new WeakMap();
+
+/**
+ * Centered moving average of a piecewise-linear signal: at each sample, the
+ * area under the line from t - w/2 to t + w/2 divided by the time covered.
+ * Runs of samples (split at gaps longer than maxGap and at missing values)
+ * are averaged on their own, with the window cut short at their ends.
+ */
+export function boxAverage(times, values, w, maxGap = Infinity) {
+  const n = times.length, out = new Float64Array(n), half = w / 2;
+  let s = 0;
+  while (s < n) {
+    if (!Number.isFinite(values[s])) { out[s] = NaN; s++; continue; }
+    let e = s; // the run is s..e
+    while (e + 1 < n && Number.isFinite(values[e + 1]) && times[e + 1] - times[e] <= maxGap) e++;
+    // Area under the line from times[s] to each sample.
+    const area = new Float64Array(e - s + 1);
+    for (let i = s + 1; i <= e; i++) area[i - s] = area[i - s - 1] + ((values[i] + values[i - 1]) / 2) * (times[i] - times[i - 1]);
+    // Area from times[s] to x, where x lies in sample j's segment.
+    const areaTo = (j, x) => {
+      if (j >= e) return area[e - s];
+      const dt = times[j + 1] - times[j];
+      const a = dt > 0 ? (x - times[j]) / dt : 0;
+      const vx = values[j] + a * (values[j + 1] - values[j]);
+      return area[j - s] + ((values[j] + vx) / 2) * (x - times[j]);
+    };
+    let lo = s, hi = s;
+    for (let i = s; i <= e; i++) {
+      const a = Math.max(times[s], times[i] - half), b = Math.min(times[e], times[i] + half);
+      while (lo < e && times[lo + 1] <= a) lo++;
+      while (hi < e && times[hi + 1] <= b) hi++;
+      out[i] = b > a ? (areaTo(hi, b) - areaTo(lo, a)) / (b - a) : values[i];
+    }
+    s = e + 1;
+  }
+  return out;
+}
 
 export class Channel {
   /**
@@ -127,6 +165,26 @@ export class Channel {
       STATS.set(this, st);
     }
     return st;
+  }
+
+  /**
+   * This channel averaged over `seconds` centered on each sample: a moving
+   * average that calms a jittery sensor (the car's accelerometer) without
+   * delaying it, since the whole recording is known. It averages the
+   * interpolated line, so uneven sample spacing doesn't skew it, and it
+   * never averages across a gap. Worked out once per channel and width.
+   */
+  smoothed(seconds) {
+    const w = Number(seconds);
+    if (!(w > 0) || !this.times.length) return this;
+    let byWidth = SMOOTHED.get(this);
+    if (!byWidth) SMOOTHED.set(this, (byWidth = new Map()));
+    let ch = byWidth.get(w);
+    if (!ch) {
+      ch = new Channel({ ...this }, this.times, boxAverage(this.times, this.values, w, this.maxGap));
+      byWidth.set(w, ch);
+    }
+    return ch;
   }
 
   /** Value of the sample at or before t, without interpolation (for gears etc). */

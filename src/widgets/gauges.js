@@ -14,11 +14,12 @@ widgets.register({
   defaults: {
     w: 160,
     h: 600,
-    props: { channel: "@throttle", unit: "%", min: 0, max: 100, orientation: "vertical", label: "THR", fill: "good", segments: 0, showValue: false, decimals: 0, panel: false, barShape: "rounded" },
+    props: { channel: "@throttle", unit: "%", min: 0, max: 100, orientation: "vertical", label: "THR", fill: "good", segments: 0, showValue: false, decimals: 0, panel: false, barShape: "rounded", smoothing: 0 },
   },
   props: [
     P.channel(),
     P.unit(),
+    P.smoothing(),
     { key: "min", label: "Min", type: "number", step: 1 },
     { key: "max", label: "Max", type: "number", step: 1 },
     { key: "orientation", label: "Orientation", type: "select", options: ["vertical", "horizontal"] },
@@ -33,7 +34,7 @@ widgets.register({
   draw(ctx, { w, h, props, theme, frame }) {
     const box = props.panel ? drawPanel(ctx, w, h, theme) : { x: 0, y: 0, w, h };
     const vertical = props.orientation !== "horizontal";
-    const v = displayValue(frame, props.channel, props.unit);
+    const v = displayValue(frame, props.channel, props.unit, props.smoothing);
     const frac = Number.isFinite(v) ? Math.max(0, Math.min(1, (v - props.min) / (props.max - props.min || 1))) : 0;
     const labelSize = props.label || props.showValue ? (vertical ? Math.min(box.w * 0.45, box.h * 0.1) : box.h * 0.45) : 0;
 
@@ -89,12 +90,13 @@ widgets.register({
     h: 700,
     props: {
       channel: "@speed", unit: "mph", min: 0, max: 120, majorStep: 20, minorPerMajor: 4, startAngle: 135, sweep: 270,
-      decimals: 0, digits: 3, label: "MPH", fill: "accent", redline: 0, redlineColor: "bad", arcWidth: 34, tickLabels: true, panel: false,
+      decimals: 0, digits: 3, label: "MPH", fill: "accent", redline: 0, redlineColor: "bad", arcWidth: 34, tickLabels: true, panel: false, smoothing: 0,
     },
   },
   props: [
     P.channel(),
     P.unit(),
+    P.smoothing(),
     { key: "min", label: "Min", type: "number", step: 1 },
     { key: "max", label: "Max", type: "number", step: 1 },
     { key: "majorStep", label: "Major tick step", type: "number", min: 0, step: 1 },
@@ -119,7 +121,7 @@ widgets.register({
     const sweep = (props.sweep * Math.PI) / 180;
     const span = props.max - props.min || 1;
     const ang = (val) => a0 + sweep * Math.max(0, Math.min(1, (val - props.min) / span));
-    const v = displayValue(frame, props.channel, props.unit);
+    const v = displayValue(frame, props.channel, props.unit, props.smoothing);
 
     ctx.lineCap = "butt";
     ctx.lineWidth = props.arcWidth;
@@ -178,11 +180,12 @@ widgets.register({
   defaults: {
     w: 600,
     h: 600,
-    props: { latChannel: "@lat_g", lonChannel: "@lon_g", max: 1.5, rings: 3, trail: 1.0, invertX: false, invertY: false, dot: "marker", showValue: true, panel: false },
+    props: { latChannel: "@lat_g", lonChannel: "@lon_g", max: 1.5, rings: 3, trail: 1.0, invertX: false, invertY: false, dot: "marker", showValue: true, panel: false, smoothing: 0 },
   },
   props: [
     { key: "latChannel", label: "Lateral channel", type: "channel" },
     { key: "lonChannel", label: "Longitudinal channel", type: "channel" },
+    P.smoothing(),
     { key: "max", label: "Outer ring (G)", type: "number", min: 0.1, max: 6, step: 0.1 },
     { key: "rings", label: "Rings", type: "number", min: 1, max: 10, step: 1 },
     { key: "trail", label: "Trail (seconds)", type: "number", min: 0, max: 10, step: 0.1 },
@@ -216,8 +219,8 @@ widgets.register({
 
     const sx = props.invertX ? -1 : 1, sy = props.invertY ? -1 : 1;
     const pos = (t) => {
-      const lat = frame.session ? sample(frame, props.latChannel, t) : NaN;
-      const lon = frame.session ? sample(frame, props.lonChannel, t) : NaN;
+      const lat = sample(frame, props.latChannel, t, props.smoothing);
+      const lon = sample(frame, props.lonChannel, t, props.smoothing);
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
       const k = R / props.max;
       let x = lat * k * sx, y = lon * k * sy;
@@ -254,7 +257,7 @@ widgets.register({
   },
 });
 
-function sample(frame, ref, t) {
-  const ch = frame.session.channel(ref);
+function sample(frame, ref, t, smoothing) {
+  const ch = frame.channel(ref, smoothing);
   return ch ? ch.at(t) : NaN;
 }

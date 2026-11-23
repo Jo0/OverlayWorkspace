@@ -136,7 +136,7 @@ function propField(el, p) {
   const set = (v) => { el.props[p.key] = v; changed(el); };
   switch (p.type) {
     case "number":
-      return row(p.label, numberInput(val, p, set));
+      return row(p.label, numberInput(val, p, set), p.hint);
     case "bool":
       return h("label", { class: "field check" }, checkbox(val, set), h("span", {}, p.label));
     case "select":

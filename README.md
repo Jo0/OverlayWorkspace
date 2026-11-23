@@ -19,6 +19,9 @@ alpha matte that any editor (or ffmpeg) can put over your footage.
   has them. The channel picker groups a file's channels by device (GPS,
   calculated, CAN bus), shows each one's value and range, and keeps GPS
   quality, link diagnostics and channels that never change out of the way.
+- **Smoothing per element.** Gauges, the G circle and trace lines can average
+  a jittery channel (the car's own accelerometer) over a set time, centered
+  so it isn't delayed.
 - **Themes.** Named colors, font roles, panel shapes, text outline and shadow.
   Change them per template, or per element with a style override. Pick fonts
   from Google Fonts (previewed in the picker) or your installed fonts, and save

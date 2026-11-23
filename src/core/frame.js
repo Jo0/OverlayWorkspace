@@ -27,12 +27,19 @@ export function makeFrame(session, timing, t, cache) {
     timing: tc,
     engine: timing, // the Timing object, for widgets that need deltas at other times
     cache,
-    value(ref) {
+    /** A channel's value now; `smoothing` (seconds) averages it, see channel(). */
+    value(ref, smoothing = 0) {
       if (!ref) return NaN;
       if (ref.startsWith("timing.")) return timingValue(tc, ref);
-      const ch = session && session.channel(ref);
+      const ch = this.channel(ref, smoothing);
       if (!ch) return NaN;
       return ch.role === "gear" ? ch.stepAt(t) : ch.at(t);
+    },
+    /** The channel for a reference, averaged over `smoothing` seconds when
+     *  that's above 0 (Channel.smoothed). Gears are never averaged. */
+    channel(ref, smoothing = 0) {
+      const ch = ref && session ? session.channel(ref) : undefined;
+      return ch && smoothing > 0 && ch.role !== "gear" ? ch.smoothed(smoothing) : ch;
     },
     /** Delta against a comparison mode ("session", "so-far", "theoretical",
      *  "template"): { delta, self, label }. See Timing.comparisonFor(). */

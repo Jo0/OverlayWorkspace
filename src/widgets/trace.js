@@ -14,7 +14,7 @@ const SLOTS = [1, 2, 3];
 function seriesProps(n, channel, colorRef, label, min, max, unit) {
   return {
     [`ch${n}`]: channel, [`color${n}`]: colorRef, [`label${n}`]: label,
-    [`min${n}`]: min, [`max${n}`]: max, [`unit${n}`]: unit,
+    [`min${n}`]: min, [`max${n}`]: max, [`unit${n}`]: unit, [`smooth${n}`]: 0,
   };
 }
 
@@ -51,6 +51,7 @@ widgets.register({
     ...SLOTS.flatMap((n) => [
       { key: `ch${n}`, label: `Line ${n}: channel (empty = off)`, type: "channel" },
       { key: `unit${n}`, label: `Line ${n}: unit`, type: "unit", of: `ch${n}` },
+      P.smoothing(`smooth${n}`, `Line ${n}: smoothing (seconds, 0 = off)`),
       { key: `min${n}`, label: `Line ${n}: bottom of graph`, type: "number", step: 1 },
       { key: `max${n}`, label: `Line ${n}: top of graph`, type: "number", step: 1 },
       { key: `color${n}`, label: `Line ${n}: color`, type: "color" },
@@ -59,7 +60,6 @@ widgets.register({
   ],
   draw(ctx, { w, h, props, theme, frame }) {
     const box = props.panel ? drawPanel(ctx, w, h, theme) : { x: 0, y: 0, w, h };
-    const session = frame.session;
     const past = Math.max(0.1, Number(props.seconds) || 6);
     const ahead = Math.max(0, Number(props.ahead) || 0);
     const span = past + ahead;
@@ -100,7 +100,7 @@ widgets.register({
       const range = hi - lo || 1;
       const unit = props[`unit${n}`];
       const col = color(theme, props[`color${n}`]);
-      const ch = session && !ref.startsWith("timing.") ? session.channel(ref) : null;
+      const ch = !ref.startsWith("timing.") ? frame.channel(ref, Number(props[`smooth${n}`]) || 0) : null;
       const dim = frame.dimension(ref);
       // Values over the window; virtual timing channels only have a "now".
       const value = (t) => convert(ch ? (ch.role === "gear" ? ch.stepAt(t) : ch.at(t)) : NaN, dim, unit);

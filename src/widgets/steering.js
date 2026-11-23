@@ -24,11 +24,12 @@ widgets.register({
       channel: "@steering", direction: "auto", style: "flat", rim: 13,
       rimColor: "text", spokeColor: "muted", markerColor: "accent",
       turnArc: true, arcColor: "accent",
-      valueText: "steering", ratio: 13.5, decimals: 0, panel: false,
+      valueText: "steering", ratio: 13.5, decimals: 0, smoothing: 0, panel: false,
     },
   },
   props: [
     P.channel("Steering angle"),
+    P.smoothing(),
     { key: "direction", label: "A positive angle turns", type: "select", options: [
       { value: "auto", label: "Work it out from wheel speeds (else left)" },
       { value: "left", label: "Left" },
@@ -61,7 +62,7 @@ widgets.register({
       }
       sign = found.sign || 1;
     }
-    const raw = displayValue(frame, props.channel, "deg");
+    const raw = displayValue(frame, props.channel, "deg", props.smoothing);
     const turn = Number.isFinite(raw) ? raw * sign : NaN; // degrees, left positive
 
     const textH = props.valueText === "none" ? 0 : box.h * 0.15;
