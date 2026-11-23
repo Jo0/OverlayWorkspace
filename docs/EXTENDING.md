@@ -106,7 +106,8 @@ widgets.register({
   description: "Current gear in a box.",
   defaults: { w: 300, h: 300, props: { channel: "@gear", panel: true } },
   // Prop descriptors drive the inspector. Types: number, text, textarea, bool,
-  // color, select (options), channel, unit (of: "<channel prop>"), font, shape, image.
+  // color, select (options), channel, cornerChannel (a per-corner pattern such
+  // as "@wheel_speed_{c}"), unit (of: "<channel prop>"), font, shape, image.
   props: [P.channel("Gear channel"), P.panel],
   // Optional: return a Promise that resolves when assets are ready (export waits for it).
   prepare(element) {},
@@ -137,6 +138,12 @@ What `draw` gets:
     `"theoretical"` or `"template"`, as `{ delta, self, label }`. `self` means
     the lap would be compared with itself, so there's no delta to show.
   - `frame.session`: the session, for paths and history.
+  - `frame.exporting`: true while exporting. Leave preview-only drawing
+    (sample data for laying out, guides) out when it's set.
+- **Per-corner channels:** a `cornerChannel` prop holds a pattern with `{c}`
+  for the corner (fl, fr, rl, rr) and optionally `{z}` for a tire zone
+  (inner, middle, outer). Expand it with `cornerRef(pattern, corner, zone)`
+  from `src/core/channel-list.js`; `src/widgets/wheels.js` is the example.
 - **`theme`:** already merged with the element's style override. Use
   `color(theme, ref)` for color references (a theme color name or any CSS
   color) and `drawText` for text; it handles font roles, fixed-width digits

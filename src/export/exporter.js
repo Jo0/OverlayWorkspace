@@ -116,6 +116,7 @@ export async function exportOverlay(o) {
       if (failure) throw failure;
       const t = t0 + i * frameDur;
       const frame = makeFrame(session, timing, t, renderer.cache);
+      frame.exporting = true; // widgets leave preview-only drawing out
       renderer.render(cctx, { template, theme, frame, width, height });
 
       // Alpha matte: white where the overlay is opaque, scaled by its alpha, black elsewhere.

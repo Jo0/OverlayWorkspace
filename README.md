@@ -14,6 +14,11 @@ alpha matte that any editor (or ffmpeg) can put over your footage.
   mounted upside down, and line the data up with it.
 - **Templates per kind of session.** Autocross, track day, rally stage, and
   blank. Save your own as `.template.json` files.
+- **Channels by role, and a picker for the rest.** Elements ask for `@speed`,
+  `@throttle`, `@wheel_speed_fl`..., so a template works with any data that
+  has them. The channel picker groups a file's channels by device (GPS,
+  calculated, CAN bus), shows each one's value and range, and keeps GPS
+  quality, link diagnostics and channels that never change out of the way.
 - **Themes.** Named colors, font roles, panel shapes, text outline and shadow.
   Change them per template, or per element with a style override. Pick fonts
   from Google Fonts (previewed in the picker) or your installed fonts, and save
@@ -250,7 +255,7 @@ src/main.js               startup: loads templates/themes, builds the UI
 src/config.js             per-deployment settings (support link, source link)
 src/core/                 data model, timing, units, templates, themes, registries
 src/importers/            one file per data format (RaceChrono CSV v3 so far)
-src/widgets/              overlay elements (readout, timer, delta, delta pane, dial, bar, trace graph, G circle, map, text, shape, image)
+src/widgets/              overlay elements (readout, timer, delta, delta pane, dial, bar, trace graph, G circle, map, wheels and tires, text, shape, image)
 src/render/               renderer, drawing helpers, panel shapes
 src/export/               WebCodecs exporter, MP4 writer, file sinks
 src/video/                video recording time, camera GPS tracks (DJI, GoPro GPMF), NMEA reader
@@ -297,6 +302,11 @@ startup (same-origin paths only).
 - [x] Multi-select, alignment tools, element groups
 - [x] Web font picker; theme editor that can save a theme file
 - [x] Logos and images (PNG, JPG, WebP, SVG) embedded in the template
+- [x] CAN-bus channels (wheel speeds, yaw rate, brake pressure) and a
+      channel picker grouped by device
+- [x] Wheels and tires element: wheelspin and lockup from wheel speeds
+- [ ] Tire pressure (TPMS) and infrared tire temperature data: the wheels
+      element and roles are ready, waiting on a sensor and a sample file
 - [ ] Logo tint: recolor a one-colour logo to a theme color, so it follows
       theme changes
 - [ ] Warn about (and offer to shrink) large embedded images: they're stored
