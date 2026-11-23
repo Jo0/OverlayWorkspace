@@ -2,6 +2,7 @@
 // session) with a dot at the current position.
 
 import { widgets } from "../core/registry.js";
+import { ghostTime } from "../core/runs.js";
 import { color } from "../core/theme.js";
 import { drawPanel, drawText } from "../render/draw.js";
 import { P } from "./common.js";
@@ -11,13 +12,14 @@ const MAX_POINTS = 3000;
 widgets.register({
   id: "trackmap",
   label: "Track map",
-  description: "GPS path with a position dot. Scope: the current lap/run, its fragment, or the whole session. The driven part can be colored by where you gained (green) or lost (red) time against a comparison.",
+  description: "GPS path with a position dot. Scope: the current lap/run, its fragment, or the whole session. The driven part can be colored by where you gained (green) or lost (red) time against a comparison, and a ghost dot can show where the comparison run was at the same time into its run.",
   defaults: {
     w: 900,
     h: 900,
     props: {
       scope: "lap", rotate: 0, line: "track", lineWidth: 12, driven: "neutral", showDriven: true, dot: "marker", dotSize: 22, mirror: false, panel: false,
       drivenStyle: "delta", deltaCompare: "auto", gainColor: "good", lossColor: "bad", neutralBand: 0.03, showLegend: true,
+      ghost: false, ghostCompare: "auto", ghostColor: "text", ghostOpacity: 60,
     },
   },
   props: [
@@ -45,6 +47,16 @@ widgets.register({
     P.color("driven", "Driven color (one color, or even stretches)"),
     P.color("dot", "Dot color"),
     { key: "dotSize", label: "Dot radius", type: "number", min: 1, max: 200, step: 1 },
+    { key: "ghost", label: "Ghost: where the comparison run was at this time", type: "bool" },
+    { key: "ghostCompare", label: "Ghost of", type: "select", options: [
+      { value: "auto", label: "Auto: session best; theoretical on the best lap" },
+      { value: "session", label: "Session best (theoretical on the best lap)" },
+      { value: "so-far", label: "Best so far (theoretical on the first lap)" },
+      { value: "theoretical", label: "Theoretical best" },
+      { value: "template", label: "Template setting" },
+    ] },
+    P.color("ghostColor", "Ghost color"),
+    { key: "ghostOpacity", label: "Ghost opacity (%)", type: "number", min: 10, max: 100, step: 5 },
     P.panel,
   ],
   draw(ctx, { w, h, props, theme, frame, cache }) {
@@ -94,6 +106,7 @@ widgets.register({
       }
     }
     if (legend && props.showLegend) drawLegend(ctx, theme, box, props, legend);
+    if (props.ghost) drawGhost(ctx, theme, m, lat, lon, frame, props);
     const p = m.project(lat.at(t), lon.at(t));
     if (p) {
       ctx.beginPath();
@@ -145,6 +158,33 @@ function gainLoss(m, frame, props, cache) {
   g = { key, cls, label: pick.label };
   cache.set("gainLoss", g);
   return g;
+}
+
+/**
+ * The comparison run as a see-through dot, on this run's own line at the
+ * point matching how far the comparison had got by this time into its run
+ * (so its gap agrees with the delta, and the theoretical best works too).
+ */
+function drawGhost(ctx, theme, m, lat, lon, frame, props) {
+  const tc = frame.timing, engine = frame.engine;
+  if (!engine || !tc || !tc.lap || tc.state !== "in") return;
+  const pick = engine.comparisonWithFallback(props.ghostCompare, tc.lap);
+  if (!pick) return;
+  const gt = ghostTime(engine, pick.cmp, tc.lap, frame.t);
+  const g = Number.isFinite(gt) ? m.project(lat.at(gt), lon.at(gt)) : null;
+  if (!g) return;
+  ctx.save();
+  ctx.globalAlpha *= Math.max(0.1, Math.min(1, props.ghostOpacity / 100));
+  ctx.beginPath();
+  ctx.arc(g.x, g.y, props.dotSize * 0.9, 0, Math.PI * 2);
+  ctx.fillStyle = color(theme, props.ghostColor);
+  ctx.fill();
+  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(g.x, g.y, props.dotSize * 0.9, 0, Math.PI * 2);
+  ctx.lineWidth = Math.max(1.5, props.dotSize * 0.14);
+  ctx.strokeStyle = color(theme, props.ghostColor);
+  ctx.stroke();
 }
 
 function drawLegend(ctx, theme, box, props, label) {

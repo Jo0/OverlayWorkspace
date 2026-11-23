@@ -263,7 +263,7 @@ src/main.js               startup: loads templates/themes, builds the UI
 src/config.js             per-deployment settings (support link, source link)
 src/core/                 data model, timing, units, templates, themes, registries
 src/importers/            one file per data format (RaceChrono CSV v3 so far)
-src/widgets/              overlay elements (readout, timer, delta, delta pane, dial, bar, trace graph, G circle, map, wheels and tires, steering wheel, balance meter, rotation, text, shape, image)
+src/widgets/              overlay elements (readout, timer, delta, delta pane, dial, bar, trace graph, G circle, map, wheels and tires, steering wheel, balance meter, rotation, shift lights, sector times, run list, comparison graph, text, shape, image)
 src/render/               renderer, drawing helpers, panel shapes
 src/export/               WebCodecs exporter, MP4 writer, file sinks
 src/video/                video recording time, camera GPS tracks (DJI, GoPro GPMF), NMEA reader
@@ -316,6 +316,9 @@ startup (same-origin paths only).
 - [x] Steering wheel element (direction worked out from wheel speeds)
 - [x] Yaw rate: balance (understeer/oversteer) and slide channels worked out
       from steering, yaw rate and lateral G; balance meter and rotation elements
+- [x] Shift lights, sector times (purple/green/yellow), run list, ghost on the
+      track map, comparison graph by distance with time gained/lost
+- [ ] Gear from RPM and speed when the car doesn't send one (needs the gear ratios)
 - [ ] Tire pressure (TPMS) and infrared tire temperature data: the wheels
       element and roles are ready, waiting on a sensor and a sample file
 - [ ] Logo tint: recolor a one-colour logo to a theme color, so it follows

@@ -310,6 +310,22 @@ export function timeAtDistance(p, d) {
   return ts[lo] + a * (ts[hi] - ts[lo]);
 }
 
+/** Distance the profiled lap had covered at time `t` into it (the inverse of timeAtDistance). */
+export function distanceAtTime(p, t) {
+  const ds = p.d, ts = p.t;
+  if (t <= 0) return 0;
+  if (t >= p.duration) return p.total;
+  let lo = 0, hi = ts.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (ts[mid] <= t) lo = mid;
+    else hi = mid;
+  }
+  const span = ts[hi] - ts[lo];
+  const a = span > 0 ? (t - ts[lo]) / span : 0;
+  return ds[lo] + a * (ds[hi] - ds[lo]);
+}
+
 /** Builds a cumulative distance channel from speed, for importers without one. */
 function integrateSpeed(session) {
   const sp = session.channel("@speed");

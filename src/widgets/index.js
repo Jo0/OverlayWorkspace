@@ -10,3 +10,6 @@ import "./trace.js";
 import "./wheels.js";
 import "./steering.js";
 import "./yaw.js";
+import "./shift.js";
+import "./runs.js";
+import "./compare.js";
