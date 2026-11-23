@@ -255,7 +255,7 @@ src/main.js               startup: loads templates/themes, builds the UI
 src/config.js             per-deployment settings (support link, source link)
 src/core/                 data model, timing, units, templates, themes, registries
 src/importers/            one file per data format (RaceChrono CSV v3 so far)
-src/widgets/              overlay elements (readout, timer, delta, delta pane, dial, bar, trace graph, G circle, map, wheels and tires, text, shape, image)
+src/widgets/              overlay elements (readout, timer, delta, delta pane, dial, bar, trace graph, G circle, map, wheels and tires, steering wheel, text, shape, image)
 src/render/               renderer, drawing helpers, panel shapes
 src/export/               WebCodecs exporter, MP4 writer, file sinks
 src/video/                video recording time, camera GPS tracks (DJI, GoPro GPMF), NMEA reader
@@ -305,6 +305,7 @@ startup (same-origin paths only).
 - [x] CAN-bus channels (wheel speeds, yaw rate, brake pressure) and a
       channel picker grouped by device
 - [x] Wheels and tires element: wheelspin and lockup from wheel speeds
+- [x] Steering wheel element (direction worked out from wheel speeds)
 - [ ] Tire pressure (TPMS) and infrared tire temperature data: the wheels
       element and roles are ready, waiting on a sensor and a sample file
 - [ ] Logo tint: recolor a one-colour logo to a theme color, so it follows

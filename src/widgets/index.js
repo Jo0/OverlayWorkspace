@@ -8,3 +8,4 @@ import "./gauges.js";
 import "./map.js";
 import "./trace.js";
 import "./wheels.js";
+import "./steering.js";
