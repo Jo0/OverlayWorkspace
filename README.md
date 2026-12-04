@@ -263,7 +263,7 @@ src/main.js               startup: loads templates/themes, builds the UI
 src/config.js             per-deployment settings (support link, source link)
 src/core/                 data model, timing, units, templates, themes, registries
 src/importers/            one file per data format (RaceChrono CSV v3 so far)
-src/widgets/              overlay elements (readout, timer, delta, delta pane, dial, bar, trace graph, G circle, map, wheels and tires, steering wheel, balance meter, rotation, shift lights, sector times, run list, comparison graph, text, shape, image)
+src/widgets/              overlay elements (readout, timer, delta, delta pane, dial, tachometer cluster, bar, trace graph, G circle, map, wheels and tires, steering wheel, balance meter, rotation, shift lights, sector times, run list, comparison graph, text, shape, image)
 src/render/               renderer, drawing helpers, panel shapes
 src/export/               WebCodecs exporter, MP4 writer, file sinks
 src/video/                video recording time, camera GPS tracks (DJI, GoPro GPMF), NMEA reader
@@ -297,7 +297,8 @@ startup (same-origin paths only).
 
 - [x] RaceChrono CSV v3 import, lap timing with delta, skip and comparison laps
 - [x] Layout editor with exact coordinates, snapping, undo, layers
-- [x] Templates: autocross, track day, rally stage; themes: default, broadcast, minimal
+- [x] Templates: autocross, track day, track with edge cards, rally stage;
+      themes: default, broadcast, minimal, light cards
 - [x] Overlay and alpha matte export (H.264 via WebCodecs), JSON sidecar
 - [x] VBO importer (VBOX, RaceChrono, Harry's LapTimer, TrackAddict), generic
       CSV with column mapping, laps from start/finish lines
@@ -318,6 +319,11 @@ startup (same-origin paths only).
       from steering, yaw rate and lateral G; balance meter and rotation elements
 - [x] Shift lights, sector times (purple/green/yellow), run list, ghost on the
       track map, comparison graph by distance with time gained/lost
+- [x] Card styling: label to the right of a value with a small unit over it,
+      a colored tag leading a card ("3 LAP"), throttle/brake bars with the
+      label inside, G circle with lateral/longitudinal numbers, track map
+      outline and start/finish mark; tachometer cluster (RPM needle, gear,
+      speed)
 - [ ] Gear: the BRZ's packed CAN frame gains it in the next firmware (0 =
       neutral, 1-6); shift lights show it once a session has a `gear` channel
 - [ ] Tire pressure (TPMS) and infrared tire temperature data: the wheels

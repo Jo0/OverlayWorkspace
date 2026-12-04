@@ -1,0 +1,45 @@
+{
+  "schema": "overlay-template/1",
+  "id": "edge",
+  "name": "Track: edge cards",
+  "sessionType": "track",
+  "description": "Small cards along the edges so the windshield stays clear: date and clock with the map top left, running lap time and predicted time along the top, last, best and the delta top right; engine data, throttle and brake, G and a tach cluster bottom right. Meant for the Light cards theme.",
+  "canvas": { "width": 3840, "height": 2160 },
+  "theme": "cards",
+  "timing": { "comparison": "best" },
+  "elements": [
+    { "id": "date", "type": "text", "name": "Date", "x": 40, "y": 12, "w": 720, "h": 70, "anchor": "tl",
+      "props": { "text": "{day}", "role": "number", "align": "center", "fit": true, "panel": true } },
+    { "id": "clock", "type": "text", "name": "Clock", "x": 40, "y": 92, "w": 720, "h": 70, "anchor": "tl",
+      "props": { "text": "{time}", "role": "number", "align": "center", "fit": true, "panel": true } },
+    { "id": "map", "type": "trackmap", "name": "Track map", "x": 40, "y": 190, "w": 520, "h": 520, "anchor": "tl",
+      "props": { "scope": "lap", "lineWidth": 16, "casing": 5, "casingColor": "rgba(0,0,0,0.85)", "startMark": true, "dotSize": 15, "showLegend": false } },
+
+    { "id": "lap", "type": "readout", "name": "Lap time (running)", "x": 1020, "y": 20, "w": 900, "h": 80, "anchor": "tc",
+      "props": { "channel": "timing.elapsed", "decimals": 2, "digits": 3, "label": "Rolling Time", "labelPosition": "right", "align": "right", "tag": "{lap}", "tagLabel": "LAP", "tagWidth": 26 } },
+    { "id": "predicted", "type": "readout", "name": "Predicted lap time", "x": 2120, "y": 20, "w": 620, "h": 80, "anchor": "tc",
+      "props": { "channel": "timing.predicted", "decimals": 2, "digits": 3, "label": "Predicted", "labelPosition": "right", "align": "right" } },
+
+    { "id": "last", "type": "readout", "name": "Last lap", "x": 2924, "y": 20, "w": 880, "h": 80, "anchor": "tr",
+      "props": { "channel": "timing.last", "decimals": 2, "digits": 3, "label": "Lap Time", "labelPosition": "right", "align": "right", "tag": "{lastLap}", "tagLabel": "LAP", "tagWidth": 26 } },
+    { "id": "best", "type": "readout", "name": "Best lap", "x": 2912, "y": 110, "w": 880, "h": 80, "anchor": "tr",
+      "props": { "channel": "timing.best", "decimals": 2, "digits": 3, "label": "Best Time", "labelPosition": "right", "align": "right", "tag": "{bestLap}", "tagLabel": "LAP", "tagWidth": 26 } },
+    { "id": "delta", "type": "readout", "name": "Delta to best", "x": 3184, "y": 200, "w": 608, "h": 80, "anchor": "tr",
+      "props": { "channel": "timing.delta", "decimals": 2, "digits": 2, "label": "± Best", "labelPosition": "right", "align": "right" } },
+
+    { "id": "g", "type": "gcircle", "name": "G-force", "x": 1996, "y": 1812, "w": 450, "h": 230, "anchor": "br",
+      "props": { "max": 1.5, "rings": 3, "trail": 0.6, "smoothing": 0.3, "showValue": false, "sideValues": true, "latLabel": "LAT", "lonLabel": "INLINE" } },
+    { "id": "oil", "type": "readout", "name": "Oil temp", "x": 2536, "y": 1776, "w": 620, "h": 76, "anchor": "br",
+      "props": { "channel": "@oil_temp", "unit": "°F", "decimals": 0, "digits": 3, "label": "Oil Temp", "suffix": "°F", "labelPosition": "right", "align": "right" } },
+    { "id": "water", "type": "readout", "name": "Water temp", "x": 2524, "y": 1862, "w": 620, "h": 76, "anchor": "br",
+      "props": { "channel": "@coolant_temp", "unit": "°F", "decimals": 0, "digits": 3, "label": "Water Temp", "suffix": "°F", "labelPosition": "right", "align": "right" } },
+    { "id": "steer", "type": "readout", "name": "Steering", "x": 2512, "y": 1948, "w": 620, "h": 76, "anchor": "br",
+      "props": { "channel": "@steering", "unit": "deg", "decimals": 0, "digits": 3, "label": "Steering", "suffix": "deg", "labelPosition": "right", "align": "right" } },
+    { "id": "throttle", "type": "bar", "name": "Throttle", "x": 2500, "y": 2036, "w": 620, "h": 50, "anchor": "br",
+      "props": { "channel": "@throttle", "min": 0, "max": 100, "orientation": "horizontal", "label": "Throttle", "labelInside": true, "labelColor": "#FFFFFF", "fill": "good", "trackTint": true, "barShape": "skew" } },
+    { "id": "brake", "type": "bar", "name": "Brake", "x": 2488, "y": 2096, "w": 620, "h": 50, "anchor": "br",
+      "props": { "channel": "@brake", "min": 0, "max": 100, "orientation": "horizontal", "label": "Brake", "labelInside": true, "labelColor": "#FFFFFF", "fill": "bad", "trackTint": true, "barShape": "skew" } },
+    { "id": "tach", "type": "tach", "name": "Tach", "x": 3190, "y": 1500, "w": 640, "h": 640, "anchor": "br",
+      "props": { "rpmChannel": "@rpm", "max": 8000, "redline": 7400, "gearChannel": "@gear", "speedChannel": "@speed", "unit": "mph", "speedLabel": "MPH", "fill": "bad" } }
+  ]
+}

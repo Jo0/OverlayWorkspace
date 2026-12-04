@@ -1,6 +1,7 @@
 [
   { "id": "autocross", "file": "autocross.json" },
   { "id": "track", "file": "track.json" },
+  { "id": "edge", "file": "edge.json" },
   { "id": "rally", "file": "rally.json" },
   { "id": "blank", "file": "blank.json" }
 ]
