@@ -49,7 +49,7 @@ export function drawPanel(ctx, w, h, theme, over = {}) {
 const digitWidthCache = new Map();
 
 function digitWidth(ctx) {
-  const key = ctx.font;
+  const key = `${ctx.font}|${ctx.fontStretch || ""}`;
   let w = digitWidthCache.get(key);
   if (w === undefined) {
     w = 0;

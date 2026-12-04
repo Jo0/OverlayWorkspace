@@ -1,5 +1,6 @@
 [
   { "id": "default", "file": "default.json" },
   { "id": "broadcast", "file": "broadcast.json" },
-  { "id": "minimal", "file": "minimal.json" }
+  { "id": "minimal", "file": "minimal.json" },
+  { "id": "cards", "file": "cards.json" }
 ]

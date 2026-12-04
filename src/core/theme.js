@@ -74,6 +74,9 @@ export function fontRole(theme, role) {
 export function applyFont(ctx, theme, role, px) {
   const f = fontRole(theme, role);
   ctx.font = `${f.style || "normal"} ${f.weight || 400} ${Math.max(1, px)}px ${f.family}`;
+  // Width ("expanded", "condensed"…) for families with a width axis. Set
+  // after ctx.font, which resets it.
+  if ("fontStretch" in ctx) ctx.fontStretch = f.stretch || "normal";
   if ("letterSpacing" in ctx) ctx.letterSpacing = f.letterSpacing ? `${f.letterSpacing * px}px` : "0px";
   return f;
 }
@@ -118,7 +121,7 @@ export async function loadThemeFonts(theme) {
           await loadStylesheet(f.css);
           const uses = roles.filter((r) => firstFamily(r.family) === String(f.family).toLowerCase());
           await Promise.all((uses.length ? uses : [{ weight: 400 }]).map((r) =>
-            document.fonts.load(`${r.style || "normal"} ${r.weight || 400} 40px "${f.family}"`)));
+            document.fonts.load(`${r.style || "normal"} ${r.weight || 400} ${r.stretch || "normal"} 40px "${f.family}"`)));
           return;
         }
         const key = `${f.family}|${f.src}|${f.weight || ""}|${f.style || ""}`;

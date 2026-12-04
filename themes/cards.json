@@ -1,0 +1,36 @@
+{
+  "schema": "overlay-theme/1",
+  "id": "cards",
+  "name": "Light cards (skewed, expanded)",
+  "colors": {
+    "text": "#111216",
+    "muted": "#3B4048",
+    "panel": "rgba(255,255,255,0.96)",
+    "border": "rgba(0,0,0,0)",
+    "accent": "#5BC2F2",
+    "neutral": "#1E88E5",
+    "good": "#17A34A",
+    "bad": "#E3261C",
+    "track": "#FFFFFF",
+    "marker": "#FFC400",
+    "grid": "rgba(0,0,0,0.18)"
+  },
+  "fonts": {
+    "display": { "family": "Archivo, 'Arial Black', sans-serif", "weight": 900, "style": "italic", "stretch": "expanded" },
+    "number": { "family": "Archivo, 'Arial Black', sans-serif", "weight": 900, "style": "italic", "stretch": "expanded", "tabular": true },
+    "label": { "family": "Archivo, 'Arial Black', sans-serif", "weight": 800, "stretch": "expanded", "letterSpacing": 0.02 }
+  },
+  "fontFaces": [
+    { "family": "Archivo", "css": "https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,125,800;1,125,900&display=swap" }
+  ],
+  "panel": {
+    "shape": "skew",
+    "skew": 14,
+    "fill": "panel",
+    "stroke": "none",
+    "strokeWidth": 0,
+    "padding": 10,
+    "shadow": { "color": "rgba(0,0,0,0.55)", "blur": 0, "x": 6, "y": 6 }
+  },
+  "line": { "width": 8, "cap": "butt" }
+}

@@ -244,6 +244,11 @@ Font notes:
 
 - **`tabular`** lays out digits at a fixed width, so numbers don't jitter
   even when the font's digits are proportional.
+- **`style`** (`"italic"`) and **`stretch`** (`"expanded"`, `"condensed"`…)
+  pick a face of a family that has them. For a width axis, ask the
+  stylesheet for that width too, e.g. Archivo at 125% is
+  `family=Archivo:ital,wdth,wght@1,125,900` and `"stretch": "expanded"`
+  (see `themes/cards.json`).
 - **Licences:** only bundle fonts whose licence allows redistribution (e.g.
   SIL OFL). Otherwise reference installed fonts by family name.
 
