@@ -14,7 +14,7 @@ widgets.register({
   defaults: {
     w: 160,
     h: 600,
-    props: { channel: "@throttle", unit: "%", min: 0, max: 100, orientation: "vertical", label: "THR", fill: "good", segments: 0, showValue: false, decimals: 0, panel: false, barShape: "rounded", smoothing: 0 },
+    props: { channel: "@throttle", unit: "%", min: 0, max: 100, orientation: "vertical", label: "THR", fill: "good", segments: 0, showValue: false, decimals: 0, panel: false, barShape: "rounded", smoothing: 0, labelInside: false, labelColor: "muted", trackTint: false },
   },
   props: [
     P.channel(),
@@ -24,7 +24,10 @@ widgets.register({
     { key: "max", label: "Max", type: "number", step: 1 },
     { key: "orientation", label: "Orientation", type: "select", options: ["vertical", "horizontal"] },
     P.label,
+    { key: "labelInside", label: "Label inside the bar (horizontal)", type: "bool" },
+    P.color("labelColor", "Label color"),
     P.color("fill", "Fill"),
+    { key: "trackTint", label: "Empty part: dim fill color (instead of gray)", type: "bool" },
     { key: "barShape", label: "Bar shape", type: "shape" },
     { key: "segments", label: "Segments (0 = solid)", type: "number", min: 0, max: 100, step: 1 },
     { key: "showValue", label: "Show value", type: "bool" },
@@ -36,10 +39,21 @@ widgets.register({
     const vertical = props.orientation !== "horizontal";
     const v = displayValue(frame, props.channel, props.unit, props.smoothing);
     const frac = Number.isFinite(v) ? Math.max(0, Math.min(1, (v - props.min) / (props.max - props.min || 1))) : 0;
-    const labelSize = props.label || props.showValue ? (vertical ? Math.min(box.w * 0.45, box.h * 0.1) : box.h * 0.45) : 0;
+    // Inside: label (and value) drawn over a full-size horizontal bar.
+    const inside = props.labelInside && !vertical;
+    const labelSize = inside ? box.h * 0.6 : props.label || props.showValue ? (vertical ? Math.min(box.w * 0.45, box.h * 0.1) : box.h * 0.45) : 0;
+    const track = props.trackTint ? props.fill : "grid";
+    const paintTrack = () => {
+      ctx.save();
+      if (props.trackTint) ctx.globalAlpha *= 0.32;
+      ctx.fillStyle = color(theme, track);
+      ctx.fill();
+      ctx.restore();
+    };
 
     let bar;
-    if (vertical) bar = { x: box.x, y: box.y, w: box.w, h: box.h - (labelSize ? labelSize * 1.4 : 0) };
+    if (inside) bar = { ...box };
+    else if (vertical) bar = { x: box.x, y: box.y, w: box.w, h: box.h - (labelSize ? labelSize * 1.4 : 0) };
     else bar = { x: box.x + (props.label ? box.w * 0.22 : 0), y: box.y, w: box.w - (props.label ? box.w * 0.22 : 0) - (props.showValue ? box.w * 0.18 : 0), h: box.h };
 
     const r = Math.min(bar.w, bar.h) / 2;
@@ -52,13 +66,14 @@ widgets.register({
         const p = i * (len + gap);
         const sx = vertical ? bar.x : bar.x + p, sy = vertical ? bar.y + bar.h - p - len : bar.y;
         shapePath(ctx, props.barShape, sx, sy, vertical ? bar.w : len, vertical ? len : bar.h, { radius: Math.min(r, len / 2) });
-        ctx.fillStyle = color(theme, on ? props.fill : "grid");
-        ctx.fill();
+        if (on) {
+          ctx.fillStyle = color(theme, props.fill);
+          ctx.fill();
+        } else paintTrack();
       }
     } else {
       shapePath(ctx, props.barShape, bar.x, bar.y, bar.w, bar.h, { radius: r });
-      ctx.fillStyle = color(theme, "grid");
-      ctx.fill();
+      paintTrack();
       if (frac > 0) {
         ctx.save();
         shapePath(ctx, props.barShape, bar.x, bar.y, bar.w, bar.h, { radius: r });
@@ -70,12 +85,17 @@ widgets.register({
       }
     }
 
-    if (vertical) {
+    if (inside) {
+      const base = bar.y + (bar.h + labelSize * CAP) / 2;
+      const pad = bar.h * 0.35;
+      if (props.label) drawText(ctx, theme, props.label, bar.x + pad, base, { role: "label", size: labelSize, color: props.labelColor });
+      if (props.showValue && Number.isFinite(v)) drawText(ctx, theme, formatNumber(v, props.decimals), bar.x + bar.w - pad, base, { role: "number", size: labelSize, color: props.labelColor, align: "right" });
+    } else if (vertical) {
       const showV = props.showValue && Number.isFinite(v);
       const text = showV ? formatNumber(v, props.decimals) : props.label;
-      if (text) drawText(ctx, theme, text, box.x + box.w / 2, box.y + box.h, { role: showV ? "number" : "label", size: labelSize, color: "muted", align: "center" });
+      if (text) drawText(ctx, theme, text, box.x + box.w / 2, box.y + box.h, { role: showV ? "number" : "label", size: labelSize, color: props.labelColor, align: "center" });
     } else {
-      if (props.label) drawText(ctx, theme, props.label, box.x, box.y + (box.h + labelSize * CAP) / 2, { role: "label", size: labelSize, color: "muted" });
+      if (props.label) drawText(ctx, theme, props.label, box.x, box.y + (box.h + labelSize * CAP) / 2, { role: "label", size: labelSize, color: props.labelColor });
       if (props.showValue && Number.isFinite(v)) drawText(ctx, theme, formatNumber(v, props.decimals), box.x + box.w, box.y + (box.h + labelSize * CAP) / 2, { role: "number", size: labelSize, color: "text", align: "right" });
     }
   },
@@ -180,7 +200,10 @@ widgets.register({
   defaults: {
     w: 600,
     h: 600,
-    props: { latChannel: "@lat_g", lonChannel: "@lon_g", max: 1.5, rings: 3, trail: 1.0, invertX: false, invertY: false, dot: "marker", showValue: true, panel: false, smoothing: 0 },
+    props: {
+      latChannel: "@lat_g", lonChannel: "@lon_g", max: 1.5, rings: 3, trail: 1.0, invertX: false, invertY: false, dot: "marker", showValue: true, panel: false, smoothing: 0,
+      sideValues: false, latLabel: "LAT", lonLabel: "LON", sideDecimals: 1, sidePanel: true,
+    },
   },
   props: [
     { key: "latChannel", label: "Lateral channel", type: "channel" },
@@ -193,10 +216,23 @@ widgets.register({
     { key: "invertY", label: "Flip up/down", type: "bool" },
     P.color("dot", "Dot color"),
     { key: "showValue", label: "Show total G", type: "bool" },
+    { key: "sideValues", label: "Lateral and longitudinal G beside the circle", type: "bool", hint: "Make the element wider than tall: the circle takes the left, the two numbers the rest." },
+    { key: "latLabel", label: "Lateral label", type: "text" },
+    { key: "lonLabel", label: "Longitudinal label", type: "text" },
+    { key: "sideDecimals", label: "Side decimals", type: "number", min: 0, max: 3, step: 1 },
+    { key: "sidePanel", label: "Panel behind the side numbers", type: "bool" },
     P.panel,
   ],
   draw(ctx, { w, h, props, theme, frame }) {
-    const box = props.panel ? drawPanel(ctx, w, h, theme) : { x: 0, y: 0, w, h };
+    let box = props.panel ? drawPanel(ctx, w, h, theme) : { x: 0, y: 0, w, h };
+    if (props.sideValues) {
+      // Circle in a square on the left, numbers in the rest.
+      const d = Math.min(box.h, box.w * 0.6);
+      const gap = d * 0.06;
+      const rest = { x: box.x + d + gap, y: box.y + (box.h - d) / 2, w: box.w - d - gap, h: d };
+      if (rest.w > 1) drawSideValues(ctx, theme, rest, props, frame);
+      box = { x: box.x, y: box.y, w: d, h: box.h };
+    }
     const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
     const R = Math.min(box.w, box.h) / 2;
     ctx.beginPath();
@@ -256,6 +292,32 @@ widgets.register({
     }
   },
 });
+
+/** Lateral and longitudinal G as two stacked numbers with small labels (sizes, not signs). */
+function drawSideValues(ctx, theme, area, props, frame) {
+  let box = area;
+  if (props.sidePanel) {
+    ctx.save();
+    ctx.translate(area.x, area.y);
+    const inner = drawPanel(ctx, area.w, area.h, theme);
+    ctx.restore();
+    box = { x: area.x + inner.x, y: area.y + inner.y, w: inner.w, h: inner.h };
+  }
+  const rows = [[props.latChannel, props.latLabel], [props.lonChannel, props.lonLabel]];
+  const rowH = box.h / 2;
+  const dec = Math.max(0, Math.round(props.sideDecimals ?? 1));
+  const widest = "0." + "0".repeat(Math.max(1, dec));
+  const ls = rowH * 0.24;
+  const ns = fitSize(ctx, theme, "number", widest, box.w, ((rowH - ls * 1.2) / CAP) * 0.95);
+  rows.forEach(([ref, label], i) => {
+    const v = sample(frame, ref, frame.t, props.smoothing);
+    const text = Number.isFinite(v) ? Math.abs(v).toFixed(dec) : "-";
+    const y = box.y + i * rowH;
+    const cx = box.x + box.w / 2;
+    drawText(ctx, theme, text, cx, y + ns * CAP, { role: "number", size: ns, color: "text", align: "center" });
+    if (label) drawText(ctx, theme, label, cx, y + ns * CAP + ls * 1.15, { role: "label", size: ls, color: "muted", align: "center" });
+  });
+}
 
 function sample(frame, ref, t, smoothing) {
   const ch = frame.channel(ref, smoothing);

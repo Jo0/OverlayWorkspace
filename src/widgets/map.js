@@ -20,6 +20,7 @@ widgets.register({
       scope: "lap", rotate: 0, line: "track", lineWidth: 12, driven: "neutral", showDriven: true, dot: "marker", dotSize: 22, mirror: false, panel: false,
       drivenStyle: "delta", deltaCompare: "auto", gainColor: "good", lossColor: "bad", neutralBand: 0.03, showLegend: true,
       ghost: false, ghostCompare: "auto", ghostColor: "text", ghostOpacity: 60,
+      casing: 0, casingColor: "rgba(0,0,0,0.6)", startMark: false, startColor: "good",
     },
   },
   props: [
@@ -28,6 +29,10 @@ widgets.register({
     { key: "mirror", label: "Mirror", type: "bool" },
     P.color("line", "Line color"),
     { key: "lineWidth", label: "Line width", type: "number", min: 1, max: 100, step: 1 },
+    { key: "casing", label: "Outline width (0 = none)", type: "number", min: 0, max: 50, step: 1, hint: "A darker edge on both sides of the line, so a light line stays visible over bright footage." },
+    P.color("casingColor", "Outline color"),
+    { key: "startMark", label: "Mark the start of the lap (start/finish)", type: "bool" },
+    P.color("startColor", "Start mark color"),
     { key: "showDriven", label: "Highlight driven part", type: "bool" },
     { key: "drivenStyle", label: "Driven part", type: "select", options: [
       { value: "delta", label: "Gain/loss colors (vs. comparison)" },
@@ -68,7 +73,7 @@ widgets.register({
     const range = scopeRange(props.scope, frame);
     if (!range) return;
 
-    const key = [props.scope, range[0], range[1], box.w, box.h, props.rotate, props.mirror, props.lineWidth, props.dotSize].join("|");
+    const key = [props.scope, range[0], range[1], box.w, box.h, props.rotate, props.mirror, props.lineWidth, props.dotSize, props.casing, props.startMark].join("|");
     let m = cache.get("map");
     if (!m || m.key !== key) {
       m = buildMap(lat, lon, range, box, props);
@@ -79,6 +84,11 @@ widgets.register({
 
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
+    if (props.casing > 0) {
+      ctx.lineWidth = props.lineWidth + 2 * props.casing;
+      ctx.strokeStyle = color(theme, props.casingColor);
+      ctx.stroke(m.path);
+    }
     ctx.lineWidth = props.lineWidth;
     ctx.strokeStyle = color(theme, props.line);
     ctx.stroke(m.path);
@@ -105,6 +115,7 @@ widgets.register({
         }
       }
     }
+    if (props.startMark) drawStartMark(ctx, theme, m, lat, lon, frame, range, props);
     if (legend && props.showLegend) drawLegend(ctx, theme, box, props, legend);
     if (props.ghost) drawGhost(ctx, theme, m, lat, lon, frame, props);
     const p = m.project(lat.at(t), lon.at(t));
@@ -187,6 +198,33 @@ function drawGhost(ctx, theme, m, lat, lon, frame, props) {
   ctx.stroke();
 }
 
+/** A short bar across the line where the current lap starts (on a circuit, the start/finish line). */
+function drawStartMark(ctx, theme, m, lat, lon, frame, range, props) {
+  const tc = frame.timing;
+  const t0 = tc && tc.lap ? tc.lap.start : range[0];
+  const a = m.project(lat.at(t0), lon.at(t0));
+  if (!a) return;
+  // Direction of travel from a little later on the path.
+  let b = null;
+  for (const dt of [0.5, 1, 2, 4]) {
+    const q = m.project(lat.at(t0 + dt), lon.at(t0 + dt));
+    if (q && Math.hypot(q.x - a.x, q.y - a.y) > props.lineWidth * 0.5) { b = q; break; }
+  }
+  if (!b) return;
+  const len = Math.hypot(b.x - a.x, b.y - a.y);
+  const nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
+  const half = props.lineWidth * 1.4 + (props.casing || 0);
+  ctx.save();
+  ctx.lineCap = "butt";
+  ctx.lineWidth = Math.max(2, props.lineWidth * 0.45);
+  ctx.strokeStyle = color(theme, props.startColor);
+  ctx.beginPath();
+  ctx.moveTo(a.x - nx * half, a.y - ny * half);
+  ctx.lineTo(a.x + nx * half, a.y + ny * half);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawLegend(ctx, theme, box, props, label) {
   const size = Math.max(14, Math.min(box.h * 0.045, 48));
   const y = box.y + box.h - size * 0.4;
@@ -253,7 +291,7 @@ function buildMap(lat, lon, [t0, t1], box, props) {
     minY = Math.min(minY, r[1]); maxY = Math.max(maxY, r[1]);
     return r;
   });
-  const pad = props.lineWidth / 2 + props.dotSize;
+  const pad = props.lineWidth / 2 + (props.casing || 0) + Math.max(props.dotSize, props.startMark ? props.lineWidth * 1.4 : 0);
   const bw = Math.max(1, box.w - 2 * pad), bh = Math.max(1, box.h - 2 * pad);
   const sc = Math.min(bw / (maxX - minX || 1e-9), bh / (maxY - minY || 1e-9));
   const ox = box.x + pad + (bw - (maxX - minX) * sc) / 2, oy = box.y + pad + (bh - (maxY - minY) * sc) / 2;
