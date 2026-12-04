@@ -16,14 +16,14 @@
       "props": { "scope": "lap", "lineWidth": 16, "casing": 5, "casingColor": "rgba(0,0,0,0.85)", "startMark": true, "dotSize": 15, "showLegend": false } },
 
     { "id": "lap", "type": "readout", "name": "Lap time (running)", "x": 1020, "y": 20, "w": 900, "h": 80, "anchor": "tc",
-      "props": { "channel": "timing.elapsed", "decimals": 2, "digits": 3, "label": "Rolling Time", "labelPosition": "right", "align": "right", "tag": "{lap}", "tagLabel": "LAP", "tagWidth": 26 } },
+      "props": { "channel": "timing.elapsed", "decimals": 2, "digits": 3, "label": "Rolling Time", "labelPosition": "right", "align": "right", "tag": "{lap}", "tagLabel": "LAP", "tagWidth": 26, "tagTextColor": "#FFFFFF" } },
     { "id": "predicted", "type": "readout", "name": "Predicted lap time", "x": 2120, "y": 20, "w": 620, "h": 80, "anchor": "tc",
       "props": { "channel": "timing.predicted", "decimals": 2, "digits": 3, "label": "Predicted", "labelPosition": "right", "align": "right" } },
 
     { "id": "last", "type": "readout", "name": "Last lap", "x": 2924, "y": 20, "w": 880, "h": 80, "anchor": "tr",
-      "props": { "channel": "timing.last", "decimals": 2, "digits": 3, "label": "Lap Time", "labelPosition": "right", "align": "right", "tag": "{lastLap}", "tagLabel": "LAP", "tagWidth": 26 } },
+      "props": { "channel": "timing.last", "decimals": 2, "digits": 3, "label": "Lap Time", "labelPosition": "right", "align": "right", "tag": "{lastLap}", "tagLabel": "LAP", "tagWidth": 26, "tagTextColor": "#FFFFFF" } },
     { "id": "best", "type": "readout", "name": "Best lap", "x": 2912, "y": 110, "w": 880, "h": 80, "anchor": "tr",
-      "props": { "channel": "timing.best", "decimals": 2, "digits": 3, "label": "Best Time", "labelPosition": "right", "align": "right", "tag": "{bestLap}", "tagLabel": "LAP", "tagWidth": 26 } },
+      "props": { "channel": "timing.best", "decimals": 2, "digits": 3, "label": "Best Time", "labelPosition": "right", "align": "right", "tag": "{bestLap}", "tagLabel": "LAP", "tagWidth": 26, "tagTextColor": "#FFFFFF" } },
     { "id": "delta", "type": "readout", "name": "Delta to best", "x": 3184, "y": 200, "w": 608, "h": 80, "anchor": "tr",
       "props": { "channel": "timing.delta", "decimals": 2, "digits": 2, "label": "± Best", "labelPosition": "right", "align": "right" } },
 
@@ -40,6 +40,6 @@
     { "id": "brake", "type": "bar", "name": "Brake", "x": 2488, "y": 2096, "w": 620, "h": 50, "anchor": "br",
       "props": { "channel": "@brake", "min": 0, "max": 100, "orientation": "horizontal", "label": "Brake", "labelInside": true, "labelColor": "#FFFFFF", "fill": "bad", "trackTint": true, "barShape": "skew" } },
     { "id": "tach", "type": "tach", "name": "Tach", "x": 3190, "y": 1500, "w": 640, "h": 640, "anchor": "br",
-      "props": { "rpmChannel": "@rpm", "max": 8000, "redline": 7400, "gearChannel": "@gear", "speedChannel": "@speed", "unit": "mph", "speedLabel": "MPH", "fill": "bad" } }
+      "props": { "rpmChannel": "@rpm", "max": 8000, "redline": 7400, "gearChannel": "@gear", "speedChannel": "@speed", "unit": "mph", "speedLabel": "MPH", "fill": "accent" } }
   ]
 }
