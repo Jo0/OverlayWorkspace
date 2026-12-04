@@ -300,6 +300,10 @@ save renders. `samples/` is git-ignored: keep real sessions and footage there.
 `?data=samples/x.csv&video=samples/y.mp4&template=autocross` loads files on
 startup (same-origin paths only).
 
+The guide (**Help** in the app) is `docs/guide/*.md`. The GitHub wiki is a
+copy of it: after editing a page, `python tools/sync-wiki.py <wiki clone>`
+copies the pages over, then commit and push the wiki clone.
+
 ## Status / roadmap
 
 - [x] RaceChrono CSV v3 import, lap timing with delta, skip and comparison laps
