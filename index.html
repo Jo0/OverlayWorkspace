@@ -10,7 +10,7 @@
 <body>
   <header class="topbar">
     <div class="brand">Overlay<span>Workspace</span></div>
-    <select id="template-select" title="Start a new layout from a template"></select>
+    <button id="btn-new" title="Start a new layout from a template">New…</button>
     <button id="btn-open" title="Open a .template.json file">Open…</button>
     <button id="btn-save" title="Save this layout as a .template.json file">Save…</button>
     <button id="btn-undo" class="icon" title="Undo (Ctrl+Z)">↶</button>
@@ -61,6 +61,14 @@
       <button class="icon" value="close" title="Close">✕</button>
     </form>
     <div id="export-body"></div>
+  </dialog>
+
+  <dialog id="template-dialog" class="dialog dialog-gallery">
+    <form method="dialog" class="dialog-head">
+      <h2>Start from a template</h2>
+      <button class="icon" value="close" title="Close">✕</button>
+    </form>
+    <div id="template-body" class="dialog-body"></div>
   </dialog>
 
   <dialog id="font-dialog" class="dialog dialog-wide">

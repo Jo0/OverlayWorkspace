@@ -86,13 +86,15 @@ export function buildThemeEditor(root, rebuild) {
   root.append(h("section", { class: "insp-section" }, h("h3", {}, "Theme"),
     row("Theme", pick),
     h("p", { class: "muted small" }, n
-      ? `This template changes ${n} setting${n === 1 ? "" : "s"} of "${base.name}". Below, edit them further, or save the result as a theme of its own.`
-      : `Colors, fonts and panels below change "${base.name}" for this template only, until you save them as a theme.`),
+      ? `This template changes ${n} setting${n === 1 ? "" : "s"} of "${base.name}". `
+      : `Changes below apply to this template only. `,
+      n ? h("button", { class: "small", onclick: () => { t.themeOverrides = null; refreshTheme(); history.push(); rebuild(); } }, "Reset changes") : null)));
+  root.append(fold("theme.files", "Save or open theme files", false,
+    h("p", { class: "muted small" }, "Save these colors, fonts and panels as a theme of your own to reuse them in other templates."),
     row("Name for the theme file", nameInput),
     h("div", { class: "row-inline wrap" },
       h("button", { class: "primary", onclick: saveAs, title: "Writes a .theme.json file and adds the theme to your themes" }, "Save as theme…"),
       h("button", { onclick: open, title: "Loads a .theme.json file" }, "Open theme…"),
-      n ? h("button", { onclick: () => { t.themeOverrides = null; refreshTheme(); history.push(); rebuild(); } }, "Reset changes") : null,
       custom ? h("button", { class: "danger", onclick: remove }, "Remove from your themes") : null)));
 
   // ── Colors ──

@@ -67,7 +67,6 @@ h3 { font-size: 12px; margin: 10px 0 6px; color: var(--muted); text-transform: u
 }
 .brand { font-weight: 800; letter-spacing: 0.02em; margin-right: 8px; white-space: nowrap; }
 .brand span { color: var(--accent); }
-#template-select { width: auto; max-width: 220px; }
 .status { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); padding: 0 8px; }
 .status[data-kind="ok"] { color: var(--ok); }
 .status[data-kind="error"] { color: var(--err); white-space: normal; }
@@ -306,3 +305,11 @@ details.fold > summary::before { content: "▸"; display: inline-block; width: 1
 details.fold[open] > summary::before { transform: rotate(90deg); }
 details.fold > summary:hover { color: var(--text); }
 details.fold .sub { margin-top: 8px; }
+
+/* Template gallery */
+.dialog-gallery { width: min(1240px, calc(100vw - 32px)); }
+.tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 10px; max-height: calc(100vh - 180px); overflow: auto; }
+.tpl-card { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 8px; text-align: left; background: var(--bg-3); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; height: auto; }
+.tpl-card:hover, .tpl-card:focus-visible { border-color: var(--accent); }
+.tpl-thumb { width: 100%; aspect-ratio: 16 / 9; height: auto; border-radius: 4px; background: #000; display: block; }
+.tpl-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: normal; }

@@ -13,6 +13,7 @@ import { initPanels, loadDataFile, loadVideoFile } from "./app/panels.js";
 import { initStage, invalidate } from "./app/stage.js";
 import { history, loadAutosave, on, setStatus, setTemplate, state } from "./app/state.js";
 import { initTimeline } from "./app/timeline.js";
+import { openTemplateGallery } from "./app/template-gallery.js";
 import { addUserTheme, builtinThemes, isBuiltin, loadUserThemes } from "./app/theme-library.js";
 
 async function fetchJson(url) {
@@ -39,19 +40,7 @@ async function loadLibrary() {
 }
 
 function buildHeader() {
-  const sel = $("#template-select");
-  sel.replaceChildren(
-    h("option", { value: "" }, "New from template…"),
-    ...state.templateList.map((t) => h("option", { value: t.id }, t.name)),
-  );
-  sel.addEventListener("change", () => {
-    const t = state.templateList.find((x) => x.id === sel.value);
-    sel.value = "";
-    if (!t) return;
-    if (history.index > 0 && !confirm(`Replace the current layout with "${t.name}"? (Save it first if you want to keep it.)`)) return;
-    setTemplate(structuredClone(t.data));
-    setStatus(`Started from the ${t.name} template.`);
-  });
+  $("#btn-new").addEventListener("click", openTemplateGallery);
   $("#btn-open").addEventListener("click", async () => {
     const f = await pickFile(".json,application/json");
     if (!f) return;

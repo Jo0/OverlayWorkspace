@@ -415,32 +415,39 @@ function buildTemplate() {
   const t = state.template;
   if (!t) return;
   const commit = () => { emit("template", t); history.push(); };
-  root.append(h("div", { class: "insp-head" }, h("h2", {}, "Template"), h("p", { class: "muted small" }, "Click an element on the stage to edit it; Shift-click or drag a box to select several (Ctrl+A: all). Arrow keys nudge 1 px (Shift: 10 px). Alt while dragging disables snapping.")));
+  const timingChanged = () => {
+    applyComparison();
+    emit("element", null);
+    emit("comparison-changed");
+    history.push();
+  };
+  root.append(h("div", { class: "insp-head" }, h("h2", {}, "Template"),
+    h("p", { class: "muted small" }, "Click an element on the canvas to edit it.")));
   root.append(h("section", { class: "insp-section" },
     row("Name", textInput(t.name, (v) => { t.name = v; commitSoon(); })),
+    row("Deltas compare against", selectInput(comparisonChoices(), String(t.timing.comparison), (v) => {
+      t.timing.comparison = v === "best" || v === "theoretical" ? v : Number(v);
+      timingChanged();
+      build();
+    }), "For every delta, map color and ghost set to \"Template setting\"."),
+  ));
+  root.append(fold("template.details", "Template details", false,
     row("Session type", selectInput(SESSION_TYPES.map((s) => ({ value: s, label: s })), t.sessionType, (v) => { t.sessionType = v; commitSoon(); }, true)),
     row("Description", textArea(t.description, (v) => { t.description = v; commitSoon(); })),
     h("div", { class: "grid-2" },
       row("Canvas width", numberInput(t.canvas.width, { step: 1, min: 16, lazy: true }, (v) => { t.canvas.width = Math.round(v); commit(); })),
       row("Canvas height", numberInput(t.canvas.height, { step: 1, min: 16, lazy: true }, (v) => { t.canvas.height = Math.round(v); commit(); }))),
-    row("Delta compares against (when a delta uses \"Template setting\")", selectInput(comparisonChoices(), String(t.timing.comparison), (v) => {
-      t.timing.comparison = v === "best" || v === "theoretical" ? v : Number(v);
-      applyComparison();
-      emit("element", null);
-      emit("comparison-changed");
-      history.push();
-      build();
-    })),
-    t.timing.comparison === "theoretical"
-      ? row("Theoretical: sections per lap", numberInput(t.timing.sections ?? 10, { step: 1, min: 1, max: 500, lazy: true }, (v) => {
-          t.timing.sections = Math.max(1, Math.round(v));
-          applyComparison();
-          emit("element", null);
-          emit("comparison-changed");
-          history.push();
-        }), "The lap is cut into this many equal parts; the fastest time through each part, from any lap, makes the target. More parts give a lower (more optimistic) target.")
-      : null,
+    row("Sections per lap", numberInput(t.timing.sections ?? 10, { step: 1, min: 1, max: 500, lazy: true }, (v) => {
+      t.timing.sections = Math.max(1, Math.round(v));
+      timingChanged();
+    }), "The lap cut into equal parts: for the theoretical best (the fastest time through each part, from any lap) and the {section} text. More parts give a lower, more optimistic theoretical best."),
   ));
+  root.append(fold("template.keys", "Mouse and keyboard", false,
+    h("ul", { class: "muted small keys" },
+      h("li", {}, "Shift-click or drag a box to select several; Ctrl+A selects all."),
+      h("li", {}, "Arrow keys nudge 1 px (Shift: 10 px)."),
+      h("li", {}, "Alt while dragging turns snapping off; Shift while resizing keeps proportions."),
+      h("li", {}, "Ctrl+Z / Ctrl+Y undo and redo."))));
 
   buildThemeEditor(root, build);
 }
