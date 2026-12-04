@@ -304,6 +304,13 @@ startup (same-origin paths only).
 - [x] Overlay and alpha matte export (H.264 via WebCodecs), JSON sidecar
 - [x] VBO importer (VBOX, RaceChrono, Harry's LapTimer, TrackAddict), generic
       CSV with column mapping, laps from start/finish lines
+- [x] Simpler editing: "Show as" switches a value between number, bar and
+      dial; dial shape presets; each element shows its main settings with
+      the rest folded under "More settings"; grouped "Add element" list
+- [ ] Help: a GitHub wiki (getting started, per-logger export steps,
+      templates, extending), a built-in guide panel, and a short tour you
+      start yourself from the help menu. The tour never opens on its own,
+      not even on a first visit.
 - [ ] Dedicated importers once someone shares sample files: TrackAddict, AiM,
       RaceCapture (the generic CSV covers them meanwhile); NMEA, GoPro GPMF
       and DJI telemetry as data sources
