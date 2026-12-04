@@ -1,0 +1,44 @@
+{
+  "schema": "overlay-template/1",
+  "id": "catalyst",
+  "name": "Garmin Catalyst inspired",
+  "sessionType": "track",
+  "description": "Inspired by the look of Garmin Catalyst videos (not affiliated with Garmin). No panels, bold white semi-condensed text: lap and segment along the top, map top right, a speedometer ring bottom left, a G circle bottom right, and lap time, last lap, personal best and the delta in a row between them. Segments are the template's timing sections (equal parts of the lap).",
+  "canvas": { "width": 3840, "height": 2160 },
+  "theme": "catalyst",
+  "timing": { "comparison": "best", "sections": 10 },
+  "elements": [
+    { "id": "lap", "type": "text", "name": "Lap number", "x": 1130, "y": 46, "w": 400, "h": 92, "anchor": "tc",
+      "props": { "text": "LAP {lap}", "role": "display", "align": "center", "fit": true, "panel": false } },
+    { "id": "segment", "type": "text", "name": "Segment", "x": 2026, "y": 46, "w": 700, "h": 92, "anchor": "tc",
+      "props": { "text": "SEGMENT {section}", "role": "display", "align": "center", "fit": true, "panel": false } },
+    { "id": "map", "type": "trackmap", "name": "Track map", "x": 3050, "y": 70, "w": 740, "h": 500, "anchor": "tr",
+      "props": { "scope": "lap", "line": "track", "lineWidth": 16, "casing": 4, "casingColor": "rgba(60,60,60,0.9)", "startMark": true, "startColor": "#9A9A9A", "showDriven": false, "dot": "#E3262B", "dotSize": 20, "showLegend": false } },
+
+    { "id": "speed", "type": "dial", "name": "Speedometer", "x": 52, "y": 1560, "w": 548, "h": 548, "anchor": "bl",
+      "props": { "channel": "@speed", "unit": "mph", "min": 0, "max": 150, "majorStep": 25, "minorPerMajor": 2, "startAngle": 135, "sweep": 270,
+        "arc": "fill", "arcWidth": 22, "fill": "accent", "ring": true, "ringColor": "text", "tickColor": "text", "tickLabelColor": "text", "tickLabelSize": 15,
+        "decimals": 0, "digits": 3, "label": "MPH", "labelSize": 15, "panel": false } },
+
+    { "id": "lapLabel", "type": "text", "name": "Lap time label", "x": 690, "y": 1922, "w": 480, "h": 56, "anchor": "bc",
+      "props": { "text": "LAP TIME", "role": "label", "color": "muted", "align": "center", "fit": true, "panel": false } },
+    { "id": "lapTime", "type": "readout", "name": "Lap time", "x": 690, "y": 2004, "w": 480, "h": 84, "anchor": "bc",
+      "props": { "channel": "timing.elapsed", "decimals": 2, "digits": 3, "labelPosition": "none", "align": "center", "panel": false } },
+    { "id": "lastLabel", "type": "text", "name": "Last lap label", "x": 1352, "y": 1922, "w": 480, "h": 56, "anchor": "bc",
+      "props": { "text": "LAST LAP", "role": "label", "color": "muted", "align": "center", "fit": true, "panel": false } },
+    { "id": "last", "type": "readout", "name": "Last lap", "x": 1352, "y": 2004, "w": 480, "h": 84, "anchor": "bc",
+      "props": { "channel": "timing.last", "decimals": 2, "digits": 3, "labelPosition": "none", "align": "center", "panel": false } },
+    { "id": "bestLabel", "type": "text", "name": "Personal best label", "x": 1952, "y": 1922, "w": 600, "h": 56, "anchor": "bc",
+      "props": { "text": "PERSONAL BEST", "role": "label", "color": "muted", "align": "center", "fit": true, "panel": false } },
+    { "id": "best", "type": "readout", "name": "Personal best", "x": 2012, "y": 2004, "w": 480, "h": 84, "anchor": "bc",
+      "props": { "channel": "timing.best", "decimals": 2, "digits": 3, "labelPosition": "none", "align": "center", "panel": false } },
+    { "id": "deltaLabel", "type": "text", "name": "Delta label", "x": 2670, "y": 1922, "w": 480, "h": 56, "anchor": "bc",
+      "props": { "text": "DELTA", "role": "label", "color": "muted", "align": "center", "fit": true, "panel": false } },
+    { "id": "delta", "type": "delta", "name": "Delta", "x": 2670, "y": 2004, "w": 480, "h": 84, "anchor": "bc",
+      "props": { "compare": "template", "label": "", "decimals": 2, "showBar": false, "panel": false } },
+
+    { "id": "g", "type": "gcircle", "name": "G-force", "x": 3200, "y": 1530, "w": 620, "h": 620, "anchor": "br",
+      "props": { "max": 2.5, "rings": 3, "trail": 0, "smoothing": 0.3, "dot": "#E3262B", "showValue": false, "face": "none", "ringColor": "text",
+        "crossOverhang": 12, "ringLabels": "outer", "ringUnit": " g" } }
+  ]
+}

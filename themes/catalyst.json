@@ -1,0 +1,38 @@
+{
+  "schema": "overlay-theme/1",
+  "id": "catalyst",
+  "name": "Clean white (no panels, semi-condensed)",
+  "colors": {
+    "text": "#FFFFFF",
+    "muted": "#B4B8BF",
+    "panel": "rgba(0,0,0,0)",
+    "border": "rgba(0,0,0,0)",
+    "accent": "#E3262B",
+    "neutral": "#FFC400",
+    "good": "#6CD12B",
+    "bad": "#FF3B30",
+    "track": "#E9E9E9",
+    "marker": "#FFFFFF",
+    "grid": "rgba(255,255,255,0.35)"
+  },
+  "fonts": {
+    "display": { "family": "'Barlow Semi Condensed', 'Arial Narrow', sans-serif", "weight": 700 },
+    "number": { "family": "'Barlow Semi Condensed', 'Arial Narrow', sans-serif", "weight": 700, "tabular": true },
+    "label": { "family": "'Barlow Semi Condensed', 'Arial Narrow', sans-serif", "weight": 700, "letterSpacing": 0.02 }
+  },
+  "fontFaces": [
+    { "family": "Barlow Semi Condensed", "css": "https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&display=swap" }
+  ],
+  "panel": {
+    "shape": "none",
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": 0,
+    "padding": 0,
+    "shadow": { "color": "rgba(0,0,0,0)", "blur": 0, "x": 0, "y": 0 }
+  },
+  "line": { "width": 8, "cap": "round" },
+  "text": {
+    "shadow": { "color": "rgba(0,0,0,0.7)", "blur": 0.1, "x": 0, "y": 0.03 }
+  }
+}

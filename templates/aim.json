@@ -1,9 +1,9 @@
 {
   "schema": "overlay-template/1",
-  "id": "edge",
-  "name": "Track: edge cards",
+  "id": "aim",
+  "name": "AiM inspired",
   "sessionType": "track",
-  "description": "Small cards along the edges so the windshield stays clear: date and clock with the map top left, running lap time and predicted time along the top, last, best and the delta top right; engine data, throttle and brake, G and a tach cluster bottom right. Meant for the Light cards theme.",
+  "description": "Inspired by the look of AiM SmartyCam overlays (not affiliated with AiM). Small cards along the edges so the windshield stays clear: date and clock with the map top left, running lap time and predicted time along the top, last, best and the delta top right; engine data, throttle and brake, G and a tach cluster bottom right. Meant for the Light cards theme.",
   "canvas": { "width": 3840, "height": 2160 },
   "theme": "cards",
   "timing": { "comparison": "best" },

@@ -297,8 +297,10 @@ startup (same-origin paths only).
 
 - [x] RaceChrono CSV v3 import, lap timing with delta, skip and comparison laps
 - [x] Layout editor with exact coordinates, snapping, undo, layers
-- [x] Templates: autocross, track day, track with edge cards, rally stage;
-      themes: default, broadcast, minimal, light cards
+- [x] Templates: autocross, track day, rally stage, and three inspired by
+      popular loggers' videos (AiM, Garmin Catalyst, RaceChrono; not
+      affiliated); themes: default, broadcast, minimal, light cards, clean
+      white, plain condensed
 - [x] Overlay and alpha matte export (H.264 via WebCodecs), JSON sidecar
 - [x] VBO importer (VBOX, RaceChrono, Harry's LapTimer, TrackAddict), generic
       CSV with column mapping, laps from start/finish lines

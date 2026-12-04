@@ -2,5 +2,7 @@
   { "id": "default", "file": "default.json" },
   { "id": "broadcast", "file": "broadcast.json" },
   { "id": "minimal", "file": "minimal.json" },
-  { "id": "cards", "file": "cards.json" }
+  { "id": "cards", "file": "cards.json" },
+  { "id": "catalyst", "file": "catalyst.json" },
+  { "id": "racechrono", "file": "racechrono.json" }
 ]

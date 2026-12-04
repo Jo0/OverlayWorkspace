@@ -1,0 +1,38 @@
+{
+  "schema": "overlay-theme/1",
+  "id": "racechrono",
+  "name": "Plain condensed (light boxes, needle gauges)",
+  "colors": {
+    "text": "#FFFFFF",
+    "muted": "#FFFFFF",
+    "panel": "rgba(0,0,0,0.22)",
+    "border": "rgba(0,0,0,0)",
+    "accent": "#F03A2E",
+    "neutral": "#FFC400",
+    "good": "#4CD964",
+    "bad": "#FF3B30",
+    "track": "#FFFFFF",
+    "marker": "#FFFFFF",
+    "grid": "rgba(255,255,255,0.3)"
+  },
+  "fonts": {
+    "display": { "family": "'Roboto Condensed', 'Arial Narrow', sans-serif", "weight": 500 },
+    "number": { "family": "'Roboto Condensed', 'Arial Narrow', sans-serif", "weight": 500, "tabular": true },
+    "label": { "family": "'Roboto Condensed', 'Arial Narrow', sans-serif", "weight": 400 }
+  },
+  "fontFaces": [
+    { "family": "Roboto Condensed", "css": "https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500&display=swap" }
+  ],
+  "panel": {
+    "shape": "rect",
+    "fill": "panel",
+    "stroke": "none",
+    "strokeWidth": 0,
+    "padding": 20,
+    "shadow": { "color": "rgba(0,0,0,0)", "blur": 0, "x": 0, "y": 0 }
+  },
+  "line": { "width": 8, "cap": "round" },
+  "text": {
+    "shadow": { "color": "rgba(0,0,0,0.55)", "blur": 0.08, "x": 0, "y": 0.02 }
+  }
+}
