@@ -100,6 +100,9 @@ function buildElement(el) {
 
   const style = h("textarea", { rows: 6, spellcheck: false, class: "mono" }, el.style ? JSON.stringify(el.style, null, 2) : "");
   const err = h("small", { class: "hint error" });
+  if (def && def.props && def.props.some((p) => p.key === "panel" || p.key === "sidePanel" || p.key === "tag")) {
+    root.append(panelSection(el, style));
+  }
   style.addEventListener("input", () => {
     const txt = style.value.trim();
     if (!txt) { el.style = null; err.textContent = ""; changed(el); return; }
@@ -123,6 +126,52 @@ function buildElement(el) {
     h("button", { onclick: () => { el.locked = !el.locked; changed(el); emit("layers-changed"); build(); } }, el.locked ? "Unlock" : "Lock"),
     h("button", { class: "danger", onclick: () => emit("delete-element", el) }, "Delete"),
   ));
+}
+
+/**
+ * The element's own panel look (shape, corner/skew, fill), written into its
+ * style override (el.style.panel) so the theme's panel stays the default.
+ * Fields left at "theme" are removed from the override.
+ */
+function panelSection(el, styleBox) {
+  const theme = state.theme || {};
+  const tp = theme.panel || {};
+  const own = (el.style && el.style.panel) || {};
+  const shape = own.shape ?? tp.shape;
+  const sync = () => { styleBox.value = el.style ? JSON.stringify(el.style, null, 2) : ""; };
+  const set = (key, v) => {
+    const st = (el.style = el.style || {});
+    const pn = (st.panel = st.panel || {});
+    if (v === "" || v == null) delete pn[key];
+    else pn[key] = v;
+    if (!Object.keys(pn).length) delete st.panel;
+    if (!Object.keys(st).length) el.style = null;
+    sync();
+    changed(el);
+  };
+  const themeShape = shapes.get(tp.shape);
+  const shapeSel = selectInput(
+    [{ value: "", label: `Theme (${themeShape ? themeShape.label : tp.shape || "none"})` }, ...shapes.list().map((x) => ({ value: x.id, label: x.label }))],
+    own.shape ?? "",
+    (v) => { set("shape", v); build(); },
+  );
+  const sec = h("section", { class: "insp-section" }, h("h3", {}, "Panel shape"),
+    h("p", { class: "muted small" }, "For this element only; empty fields follow the theme. Shows when the element's background panel is on."),
+    row("Shape", shapeSel));
+  if (shape === "rounded" || shape === "chamfer") {
+    sec.append(row(shape === "chamfer" ? "Cut size" : "Corner radius",
+      numberInput(own.radius ?? tp.radius ?? 0, { step: 1, min: 0 }, (v) => set("radius", v))));
+  }
+  if (shape === "chamfer") {
+    sec.append(row("Corners cut", selectInput(
+      [{ value: "", label: "Theme" }, { value: "tl br", label: "Top left, bottom right" }, { value: "tr bl", label: "Top right, bottom left" }, { value: "all", label: "All four" }],
+      own.corners ?? "", (v) => set("corners", v))));
+  }
+  if (shape === "skew") {
+    sec.append(row("Skew (px, negative leans left)", numberInput(own.skew ?? tp.skew ?? 0, { step: 1 }, (v) => set("skew", v))));
+  }
+  sec.append(row("Fill (empty = theme)", colorInput(own.fill ?? "", (v) => set("fill", v.trim()))));
+  return sec;
 }
 
 function anchorLabel(a) {
