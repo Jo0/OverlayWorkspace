@@ -113,8 +113,16 @@ widgets.register({
   defaults: { w: 300, h: 300, props: { channel: "@gear", panel: true } },
   // Prop descriptors drive the inspector. Types: number, text, textarea, bool,
   // color, select (options), channel, cornerChannel (a per-corner pattern such
-  // as "@wheel_speed_{c}"), unit (of: "<channel prop>"), font, shape, image.
+  // as "@wheel_speed_{c}"), unit (of: "<channel prop>"), font, shape, image,
+  // and preset: one dropdown that sets several props at once, e.g.
+  //   { key: "shapePreset", label: "Shape", type: "preset",
+  //     options: [{ label: "Half circle", values: { startAngle: 180, sweep: 180 } }],
+  //     custom: [/* descriptors shown when "Custom…" is picked */] }
   props: [P.channel("Gear channel"), P.panel],
+  // Optional: where "Add element" lists it, and which settings show up front.
+  // The others sit under "More settings"; without `basic` all of them show.
+  category: "Numbers and gauges",
+  basic: ["channel", "panel"],
   // Optional: return a Promise that resolves when assets are ready (export waits for it).
   prepare(element) {},
   draw(ctx, { w, h, props, theme, frame, element, cache }) {

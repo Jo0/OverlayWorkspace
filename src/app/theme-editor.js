@@ -7,7 +7,7 @@ import { nearestWeight, primaryFamily, pruneFontFaces, withFontFace } from "../c
 import { shapes } from "../core/registry.js";
 import { h, pickFile, saveTextFile } from "./dom.js";
 import { catalogEntry, catalogReady, ensureCatalog, openFontPicker } from "./font-picker.js";
-import { checkbox, colorInput, numberInput, row, selectInput, textInput } from "./inputs.js";
+import { checkbox, colorInput, fold, numberInput, row, selectInput, textInput } from "./inputs.js";
 import { commitSoon, history, refreshTheme, setStatus, state } from "./state.js";
 import { addUserTheme, bakeTheme, countOverrides, isBuiltin, removeUserTheme, slug, uniqueThemeId, validateTheme } from "./theme-library.js";
 
@@ -96,7 +96,7 @@ export function buildThemeEditor(root, rebuild) {
       custom ? h("button", { class: "danger", onclick: remove }, "Remove from your themes") : null)));
 
   // ── Colors ──
-  const colors = h("section", { class: "insp-section" }, h("h3", {}, "Colors"), h("p", { class: "muted small" }, "Named colors every element can use. good/bad mean gaining/losing time; keep neutral, marker and track clearly apart from them."));
+  const colors = fold("theme.colors", "Colors", true, h("p", { class: "muted small" }, "Named colors every element can use. good/bad mean gaining/losing time; keep neutral, marker and track clearly apart from them."));
   for (const [name, value] of Object.entries(th.colors)) {
     colors.append(row(name, colorInput(value, (v) => setOver(["colors", name], v), false)));
   }
@@ -105,7 +105,7 @@ export function buildThemeEditor(root, rebuild) {
   root.append(colors);
 
   // ── Fonts ──
-  const fonts = h("section", { class: "insp-section" }, h("h3", {}, "Fonts"));
+  const fonts = fold("theme.fonts", "Fonts", false);
   for (const [role, f] of Object.entries(th.fonts)) {
     const entry = catalogEntry(primaryFamily(f.family));
     const choose = h("button", { onclick: () => openFontPicker({ roleLabel: `"${role}"`, current: f, onPick: (p) => applyFont(role, p) }) }, "Choose…");
@@ -145,7 +145,7 @@ export function buildThemeEditor(root, rebuild) {
   // ── Panels ──
   const p = th.panel;
   const sh = p.shadow || {};
-  const panels = h("section", { class: "insp-section" }, h("h3", {}, "Panels"),
+  const panels = fold("theme.panels", "Panels", false,
     row("Shape", selectInput(shapes.list().map((s) => ({ value: s.id, label: s.label })), p.shape, (v) => { setOver(["panel", "shape"], v, { now: true }); rebuild(); })),
     h("div", { class: "grid-2" },
       row(p.shape === "chamfer" ? "Cut size" : "Corner radius", numberInput(p.radius ?? 0, { step: 1, min: 0 }, (v) => setOver(["panel", "radius"], v))),
@@ -168,7 +168,7 @@ export function buildThemeEditor(root, rebuild) {
   // ── Text effects ──
   const tx = th.text || {};
   const st = tx.stroke || {}, ts = tx.shadow || {};
-  root.append(h("section", { class: "insp-section" }, h("h3", {}, "Text outline and shadow"),
+  root.append(fold("theme.text", "Text outline and shadow", false,
     h("p", { class: "muted small" }, "Keep text readable without a panel behind it (bright sky, white walls). Sizes are in em: 0.08 is 8% of the text size. Width 0 turns the outline off."),
     h("div", { class: "grid-2" },
       row("Outline", colorInput(st.color || "rgba(0,0,0,0.6)", (v) => setOver(["text", "stroke", "color"], v))),

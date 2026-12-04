@@ -8,14 +8,18 @@ import { cornerRef } from "../core/channel-list.js";
 import { shapes, widgets } from "../core/registry.js";
 import { ROLES } from "../core/session.js";
 import { ANCHORS } from "../core/template.js";
+import { SHOW_AS, convertElement } from "../core/convert.js";
 import { unitsFor, DIMENSIONS } from "../core/units.js";
 import { clear, h } from "./dom.js";
 import { channelField } from "./channel-picker.js";
-import { checkbox, colorInput, numberInput, row, selectInput, textArea, textInput } from "./inputs.js";
+import { checkbox, colorInput, fold, numberInput, row, selectInput, textArea, textInput } from "./inputs.js";
 import { buildThemeEditor } from "./theme-editor.js";
 import { commitSoon, emit, history, on, selected, selectedElements, setSelection, state, applyComparison } from "./state.js";
 
 let root;
+// Preset fields the user switched to "Custom" (element id:key), so the
+// detail fields stay open even while their values happen to match a preset.
+const customPresets = new Set();
 
 export function initInspector() {
   root = document.getElementById("inspector");
@@ -59,6 +63,20 @@ function build() {
 
 // ── Element ──────────────────────────────────────────────────────────────────
 
+/** "Show as": swap a one-channel element between number, bar and dial, keeping what it shows. */
+function showAsRow(el) {
+  if (!SHOW_AS.some((o) => o.type === el.type)) return null;
+  return row("Show as", selectInput(SHOW_AS.map((o) => ({ value: o.type, label: o.label })), el.type, (type) => {
+    const def = widgets.get(type);
+    if (!def) return;
+    Object.assign(el, convertElement(el, type, def, dimensionOf(el.props.channel)));
+    emit("template");
+    emit("element", el);
+    history.push();
+    build();
+  }), "Keeps the channel, label, unit and place; the new kind starts from its usual look.");
+}
+
 function buildElement(el) {
   const def = widgets.get(el.type);
   root.append(
@@ -66,6 +84,15 @@ function buildElement(el) {
       h("h2", {}, def ? def.label : el.type),
       def && def.description ? h("p", { class: "muted small" }, def.description) : null),
   );
+
+  // What it shows first; the rest folds away.
+  if (def && def.props) {
+    const basic = def.basic ? new Set(def.basic) : null;
+    const main = def.props.filter((p) => !basic || basic.has(p.key));
+    const more = basic ? def.props.filter((p) => !basic.has(p.key)) : [];
+    root.append(h("section", { class: "insp-section" }, h("h3", {}, "Settings"), showAsRow(el), ...main.map((p) => propField(el, p))));
+    if (more.length) root.append(fold("more", `More settings (${more.length})`, false, ...more.map((p) => propField(el, p))));
+  }
 
   const geom = h("div", { class: "grid-4" });
   for (const k of ["x", "y", "w", "h"]) {
@@ -78,8 +105,8 @@ function buildElement(el) {
     });
     geom.append(h("label", { class: "field compact" }, h("span", { class: "field-label" }, k.toUpperCase()), input));
   }
-  root.append(h("section", { class: "insp-section" },
-    h("h3", {}, "Position (design px)"),
+  root.append(fold("position", "Position and size", false,
+    h("p", { class: "muted small" }, "Design pixels on the template canvas. Dragging on the canvas does the same."),
     geom,
     row("Name", textInput(el.name, (v) => { el.name = v; changed(el); emit("layers-changed"); })),
     row("Anchor", selectInput(ANCHORS.map((a) => ({ value: a, label: anchorLabel(a) })), el.anchor, (v) => { el.anchor = v; changed(el); }),
@@ -87,21 +114,16 @@ function buildElement(el) {
     h("div", { class: "grid-2" },
       row("Rotation °", numberInput(el.rotation, { step: 1 }, (v) => { el.rotation = v; changed(el); })),
       row("Opacity", numberInput(el.opacity, { step: 0.05, min: 0, max: 1 }, (v) => { el.opacity = Math.min(1, Math.max(0, v)); changed(el); }))),
+    arrangeSection([el]),
   ));
 
   if (el.group) root.append(groupNote(el));
-  root.append(arrangeSection([el]));
-
-  if (def && def.props) {
-    const sec = h("section", { class: "insp-section" }, h("h3", {}, "Settings"));
-    for (const p of def.props) sec.append(propField(el, p));
-    root.append(sec);
-  }
 
   const style = h("textarea", { rows: 6, spellcheck: false, class: "mono" }, el.style ? JSON.stringify(el.style, null, 2) : "");
   const err = h("small", { class: "hint error" });
+  const look = [];
   if (def && def.props && def.props.some((p) => p.key === "panel" || p.key === "sidePanel" || p.key === "tag")) {
-    root.append(panelSection(el, style));
+    look.push(panelSection(el, style));
   }
   style.addEventListener("input", () => {
     const txt = style.value.trim();
@@ -115,10 +137,11 @@ function buildElement(el) {
       err.textContent = e.message;
     }
   });
-  root.append(h("section", { class: "insp-section" },
+  look.push(h("div", { class: "sub" },
     h("h3", {}, "Style override (JSON)"),
     h("p", { class: "muted small" }, 'Merged over the theme for this element only, e.g. {"panel":{"shape":"chamfer","radius":40},"colors":{"accent":"#00B7FF"}}'),
     style, err));
+  root.append(fold("look", "Look (this element only)", false, ...look));
 
   root.append(h("div", { class: "insp-actions" },
     h("button", { onclick: () => emit("duplicate-element", el) }, "Duplicate"),
@@ -155,7 +178,7 @@ function panelSection(el, styleBox) {
     own.shape ?? "",
     (v) => { set("shape", v); build(); },
   );
-  const sec = h("section", { class: "insp-section" }, h("h3", {}, "Panel shape"),
+  const sec = h("div", { class: "sub" }, h("h3", {}, "Panel shape"),
     h("p", { class: "muted small" }, "For this element only; empty fields follow the theme. Shows when the element's background panel is on."),
     row("Shape", shapeSel));
   if (shape === "rounded" || shape === "chamfer") {
@@ -216,6 +239,22 @@ function propField(el, p) {
       });
       return row(p.label, h("div", { class: "stack" }, file, val ? h("button", { onclick: () => { set(""); build(); } }, "Remove image") : null),
         "Embedded in the template file as a data URL.");
+    }
+    case "preset": {
+      // One choice that sets several props (e.g. a dial's start angle and sweep);
+      // "Custom" shows those props themselves.
+      const match = p.options.findIndex((o) => Object.entries(o.values).every(([k, v]) => el.props[k] === v));
+      const custom = match < 0 || customPresets.has(`${el.id}:${p.key}`);
+      const sel = selectInput([...p.options.map((o, i) => ({ value: String(i), label: o.label })), { value: "custom", label: "Custom…" }],
+        custom ? "custom" : String(match), (v) => {
+          const id = `${el.id}:${p.key}`;
+          if (v === "custom") customPresets.add(id);
+          else { customPresets.delete(id); Object.assign(el.props, p.options[Number(v)].values); changed(el); }
+          build();
+        });
+      const wrap = h("div", {}, row(p.label, sel, p.hint));
+      if (custom) for (const sub of p.custom || []) wrap.append(propField(el, sub));
+      return wrap;
     }
     case "action": // a button that asks another panel to do something
       return h("div", { class: "field" }, h("button", { class: "small", onclick: () => emit(p.event) }, p.label), p.hint ? h("small", { class: "hint" }, p.hint) : null);

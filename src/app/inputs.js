@@ -74,3 +74,15 @@ export function toHex(css) {
   const m = v.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
   return m ? "#" + [m[1], m[2], m[3]].map((n) => Number(n).toString(16).padStart(2, "0")).join("") : null;
 }
+
+/**
+ * A collapsible section that remembers whether it was open (per key, across
+ * sessions), so forms start short but stay the way you left them.
+ */
+export function fold(key, title, open, ...children) {
+  const stored = localStorage.getItem(`ow.fold.${key}`);
+  const d = h("details", { class: "insp-section fold" }, h("summary", {}, title), ...children);
+  d.open = stored == null ? open : stored === "1";
+  d.addEventListener("toggle", () => localStorage.setItem(`ow.fold.${key}`, d.open ? "1" : "0"));
+  return d;
+}

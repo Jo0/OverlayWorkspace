@@ -298,3 +298,11 @@ ul.formats .tested.partial, ul.formats .tested.untested { color: var(--warn); }
 .chan-sub { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chan-value { color: var(--text); font-size: 12px; white-space: nowrap; }
 .chan-foot { padding: 6px 10px; border-top: 1px solid var(--line); }
+
+/* Collapsible inspector sections: the summary reads like a section heading. */
+details.fold > summary { cursor: pointer; list-style: none; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 4px 0; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::before { content: "▸"; display: inline-block; width: 1em; transition: transform 0.15s; }
+details.fold[open] > summary::before { transform: rotate(90deg); }
+details.fold > summary:hover { color: var(--text); }
+details.fold .sub { margin-top: 8px; }

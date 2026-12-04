@@ -7,6 +7,7 @@ import { newElementId, normalizeTemplate } from "../core/template.js";
 import { rawTime, resultMark } from "../core/results.js";
 import { formatClock, formatLapTime } from "../core/units.js";
 import { importData } from "../importers/index.js";
+import { CATEGORIES } from "../widgets/index.js";
 import { readMp4Info } from "../video/mp4-info.js";
 import { readDjiTrack } from "../video/dji-gps.js";
 import { readGoProTrack } from "../video/gopro-gps.js";
@@ -75,11 +76,13 @@ function buildDataPanel() {
     h("button", { class: "primary", title: "Select several files to load a session that was split across files", onclick: async () => { const fs = await pickFiles(accept); if (fs.length) loadDataFile(fs); } }, "Load data…")));
   const s = state.session;
   if (!s) {
+    root.append(h("p", { class: "muted small" }, "Load a lap timer or data logger export: RaceChrono, VBOX, Harry's LapTimer, TrackAddict, or any CSV."));
     // What each format is, how to get it, and how well it's been tested.
-    root.append(h("ul", { class: "formats" }, importers.list().map((i) => h("li", {},
-      h("strong", { class: "small" }, i.label),
-      i.help ? h("div", { class: "muted small" }, i.help) : null,
-      i.tested ? h("div", { class: `small tested ${i.tested.level}` }, i.tested.text) : null))));
+    root.append(h("details", { class: "advanced" }, h("summary", {}, "Which files work, and how to export them"),
+      h("ul", { class: "formats" }, importers.list().map((i) => h("li", {},
+        h("strong", { class: "small" }, i.label),
+        i.help ? h("div", { class: "muted small" }, i.help) : null,
+        i.tested ? h("div", { class: `small tested ${i.tested.level}` }, i.tested.text) : null)))));
     const issues = CONFIG.sourceUrl ? `${CONFIG.sourceUrl}/issues/new/choose` : null; // the templates list what to attach
     root.append(h("p", { class: "muted small" }, "A file that doesn't load right, or a format that's missing? ",
       issues ? h("a", { href: issues, target: "_blank", rel: "noopener" }, "Open an issue") : "Report it",
@@ -420,9 +423,18 @@ const collapsed = new Set(); // group ids folded in the list (view only, not sav
 function buildLayers() {
   const root = clear($("#panel-layers"));
   if (!state.template) return;
+  // Grouped by what they show, in the order the widget index lists the groups.
+  const rank = (c) => { const i = CATEGORIES.indexOf(c); return i < 0 ? CATEGORIES.length : i; };
+  const groups = new Map();
+  for (const w of widgets.list()) {
+    const c = w.category || "Other";
+    if (!groups.has(c)) groups.set(c, []);
+    groups.get(c).push(w);
+  }
   const add = h("select", { class: "add-select" },
     h("option", { value: "" }, "+ Add element…"),
-    widgets.list().map((w) => h("option", { value: w.id, title: w.description || "" }, w.label)));
+    [...groups].sort(([a], [b]) => rank(a) - rank(b)).map(([c, ws]) => h("optgroup", { label: c },
+      ws.map((w) => h("option", { value: w.id, title: w.description || "" }, w.label)))));
   add.addEventListener("change", () => { if (add.value) addElement(add.value); add.value = ""; });
   root.append(h("div", { class: "panel-head" }, h("h2", {}, "Layers"), add));
   const list = h("ul", { class: "layers" });
