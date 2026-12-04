@@ -13,3 +13,4 @@ import "./yaw.js";
 import "./shift.js";
 import "./runs.js";
 import "./compare.js";
+import "./tach.js";
