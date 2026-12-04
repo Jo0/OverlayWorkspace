@@ -5,7 +5,7 @@ import { color } from "../core/theme.js";
 import { rawTime, resultMark } from "../core/results.js";
 import { formatDelta, formatLapTime } from "../core/units.js";
 import { CAP, drawPanel, drawText, fitSize, measureText, shapePath } from "../render/draw.js";
-import { P } from "./common.js";
+import { P, TAG_DEFAULTS, drawTag, tagProps } from "./common.js";
 
 widgets.register({
   id: "laptimer",
@@ -35,6 +35,7 @@ widgets.register({
       lossColor: "bad",
       showMarks: true,
       markColor: "bad",
+      ...TAG_DEFAULTS,
     },
   },
   props: [
@@ -64,9 +65,12 @@ widgets.register({
     { key: "showMarks", label: "Show cones / OC / DNF beside finished times", type: "bool" },
     { key: "_results", type: "action", label: "Enter official results…", event: "open-results", hint: "Times, cones and OC/DNF per run, from the timing sheet (also in the Data panel)." },
     P.color("markColor", "Cones / OC color"),
+    ...tagProps,
     P.panel,
   ],
   draw(ctx, { w, h, props, theme, frame }) {
+    const off = drawTag(ctx, theme, w, h, props, frame);
+    if (off) { ctx.translate(off, 0); w -= off; }
     const box = props.panel ? drawPanel(ctx, w, h, theme) : { x: 0, y: 0, w, h };
     const tc = frame.timing;
     const rows = (props.showLast ? 1 : 0) + (props.showBest ? 1 : 0);

@@ -21,7 +21,9 @@ export function shapePath(ctx, shapeId, x, y, w, h, opts) {
 export function drawPanel(ctx, w, h, theme, over = {}) {
   const p = { ...theme.panel, ...over };
   const pad = p.padding ?? 0;
-  const inner = { x: pad, y: pad, w: Math.max(0, w - 2 * pad), h: Math.max(0, h - 2 * pad) };
+  // A parallelogram's slanted ends cut into the box: keep content off them.
+  const slant = p.shape === "skew" ? Math.abs(p.skew ?? h / 4) / 2 : 0;
+  const inner = { x: pad + slant, y: pad, w: Math.max(0, w - 2 * (pad + slant)), h: Math.max(0, h - 2 * pad) };
   if (p.enabled === false) return inner;
   if (!shapePath(ctx, p.shape, 0, 0, w, h, p)) return inner;
   ctx.save();

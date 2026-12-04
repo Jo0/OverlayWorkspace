@@ -2,19 +2,20 @@
 
 import { widgets } from "../core/registry.js";
 import { color } from "../core/theme.js";
-import { rawTime, resultMark } from "../core/results.js";
-import { formatLapTime } from "../core/units.js";
-import { CAP, drawPanel, drawText, fitSize, shapePath } from "../render/draw.js";
-import { P, formatValue, sampleNumber } from "./common.js";
+import { CAP, drawPanel, drawText, fitSize, measureText, shapePath } from "../render/draw.js";
+import { P, TAG_DEFAULTS, drawTag, fillTokens, formatValue, sampleNumber, tagProps } from "./common.js";
 
 widgets.register({
   id: "readout",
   label: "Number readout",
-  description: "One channel as a big number with a label: speed, RPM, gear, temperatures, any timing value.",
+  description: "One channel as a big number with a label: speed, RPM, gear, temperatures, any timing value. The label can sit to the right with a small unit over it, and a colored tag (\"3 LAP\") can lead the card.",
   defaults: {
     w: 560,
     h: 300,
-    props: { channel: "@speed", unit: "mph", decimals: 0, digits: 3, label: "MPH", align: "center", color: "text", labelColor: "muted", panel: true, labelPosition: "below", smoothing: 0 },
+    props: {
+      channel: "@speed", unit: "mph", decimals: 0, digits: 3, label: "MPH", suffix: "", align: "center", color: "text", labelColor: "muted", panel: true, labelPosition: "below", smoothing: 0,
+      ...TAG_DEFAULTS,
+    },
   },
   props: [
     P.channel(),
@@ -23,21 +24,47 @@ widgets.register({
     P.decimals,
     { key: "digits", label: "Size for digits", type: "number", min: 1, max: 6, step: 1 },
     P.label,
-    { key: "labelPosition", label: "Label position", type: "select", options: ["below", "above", "none"] },
+    { key: "labelPosition", label: "Label position", type: "select", options: ["below", "above", "right", "none"] },
+    { key: "suffix", label: "Small text over a right label (e.g. the unit)", type: "text" },
     P.align,
     P.color("color", "Value color"),
     P.color("labelColor", "Label color"),
+    ...tagProps,
     P.panel,
   ],
   draw(ctx, { w, h, props, theme, frame }) {
+    const off = drawTag(ctx, theme, w, h, props, frame);
+    if (off) { ctx.translate(off, 0); w -= off; }
     const box = props.panel ? drawPanel(ctx, w, h, theme) : { x: 0, y: 0, w, h };
+    const text = formatValue(frame, props.channel, props);
+    const sample = frame.dimension(props.channel) === "time"
+      ? (props.digits >= 4 ? "00:00" : "0:00") + (props.decimals > 0 ? "." + "0".repeat(props.decimals) : "")
+      : sampleNumber(props.digits, props.decimals);
     const hasLabel = props.label && props.labelPosition !== "none";
+
+    if (props.labelPosition === "right") {
+      // Value, then a narrow column: the small suffix (unit) over the label,
+      // the label sitting on the value's baseline.
+      const ls = box.h * 0.36;
+      const lines = [props.suffix, hasLabel ? props.label : ""].filter(Boolean);
+      const colW = lines.length ? Math.max(...lines.map((l) => measureText(ctx, theme, "label", ls, l))) : 0;
+      const gap = colW ? ls * 0.5 : 0;
+      const vw = Math.max(1, box.w - colW - gap);
+      const size = fitSize(ctx, theme, "number", sample, vw, (box.h / CAP) * 0.82);
+      const base = box.y + (box.h + size * CAP) / 2;
+      const x = props.align === "left" ? box.x : props.align === "center" ? box.x + vw / 2 : box.x + vw;
+      drawText(ctx, theme, text, x, base, { role: "number", size, color: props.color, align: props.align });
+      const cx = box.x + box.w - colW;
+      if (hasLabel) drawText(ctx, theme, props.label, cx, base, { role: "label", size: ls, color: props.labelColor });
+      if (props.suffix) drawText(ctx, theme, props.suffix, cx, base - (hasLabel ? ls * 1.1 : 0), { role: "label", size: hasLabel ? ls * 0.8 : ls, color: props.labelColor });
+      return;
+    }
+
     const labelSize = hasLabel ? box.h * 0.2 : 0;
     const gap = hasLabel ? labelSize * 0.35 : 0;
     const valueH = box.h - labelSize - gap;
     const valueTop = props.labelPosition === "above" ? box.y + labelSize + gap : box.y;
-    const text = formatValue(frame, props.channel, props);
-    const size = fitSize(ctx, theme, "number", sampleNumber(props.digits, props.decimals), box.w, valueH / CAP);
+    const size = fitSize(ctx, theme, "number", sample, box.w, valueH / CAP);
     const x = props.align === "left" ? box.x : props.align === "right" ? box.x + box.w : box.x + box.w / 2;
     drawText(ctx, theme, text, x, valueTop + (valueH + size * CAP) / 2, { role: "number", size, color: props.color, align: props.align });
     if (hasLabel) {
@@ -47,40 +74,12 @@ widgets.register({
   },
 });
 
-/** Replaces {tokens} in a text template. */
-export function fillTokens(str, frame) {
-  const tc = frame.timing;
-  const s = frame.session;
-  const map = {
-    lap: () => (tc && Number.isFinite(tc.lapNumber) ? String(tc.lapNumber) : "-"),
-    laps: () => (tc ? String(tc.fragmentLapCount || tc.lapCount || 0) : "-"),
-    lapInFragment: () => (tc && Number.isFinite(tc.lapInFragment) ? String(tc.lapInFragment) : "-"),
-    totalLaps: () => (tc ? String(tc.lapCount) : "-"),
-    title: () => (s && s.meta.title) || "",
-    track: () => (s && s.meta.track) || "",
-    driver: () => (s && s.meta.driver) || "",
-    vehicle: () => (s && s.meta.vehicle) || "",
-    date: () => (s && s.meta.date) || new Date(frame.t * 1000).toLocaleDateString(),
-    time: () => new Date(frame.t * 1000).toLocaleTimeString(),
-    state: () => (tc ? tc.state : ""),
-    // Raw time (official if entered) with the results mark: "1:08.849 +2".
-    best: () => (tc && tc.best ? `${formatLapTime(rawTime(tc.best))} ${resultMark(tc.best)}`.trim() : "--"),
-    last: () => (tc && tc.last ? `${formatLapTime(rawTime(tc.last))} ${resultMark(tc.last)}`.trim() : "--"),
-  };
-  // {lap} style, or {value:<channel>:<unit>:<decimals>}
-  return str.replace(/\{([^{}]+)\}/g, (m, key) => {
-    if (key.startsWith("value:")) {
-      const [, ref, unit, dec] = key.split(":");
-      return formatValue(frame, ref, { unit, decimals: Number(dec) || 0 });
-    }
-    return map[key] ? map[key]() : m;
-  });
-}
+export { fillTokens };
 
 widgets.register({
   id: "text",
   label: "Text",
-  description: "Static or templated text. Tokens: {lap} {laps} {totalLaps} {title} {track} {driver} {vehicle} {date} {time} {best} {last} {value:@speed:mph:0}.",
+  description: "Static or templated text. Tokens: {lap} {laps} {totalLaps} {title} {track} {driver} {vehicle} {date} {day} {time} {best} {last} {bestLap} {lastLap} {value:@speed:mph:0}.",
   defaults: { w: 900, h: 120, props: { text: "LAP {lap}/{laps}", role: "label", color: "text", align: "left", fit: true, panel: false } },
   props: [
     { key: "text", label: "Text (tokens allowed)", type: "text" },
