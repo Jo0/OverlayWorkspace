@@ -122,8 +122,16 @@ widgets.register({
     { key: "max", label: "Max", type: "number", step: 1 },
     { key: "majorStep", label: "Major tick step", type: "number", min: 0, step: 1 },
     { key: "minorPerMajor", label: "Minor ticks per major", type: "number", min: 0, max: 20, step: 1 },
-    { key: "startAngle", label: "Start angle (deg, 0 = right)", type: "number", step: 1 },
-    { key: "sweep", label: "Sweep (deg)", type: "number", min: 10, max: 360, step: 1 },
+    { key: "shapePreset", label: "Shape", type: "preset", options: [
+      { label: "¾ circle (speedometer)", values: { startAngle: 135, sweep: 270 } },
+      { label: "Wide (240°, value at the bottom)", values: { startAngle: 150, sweep: 240 } },
+      { label: "Half circle, top", values: { startAngle: 180, sweep: 180 } },
+      { label: "Quarter arc, left (throttle, brake)", values: { startAngle: 135, sweep: 90 } },
+      { label: "Full circle", values: { startAngle: 90, sweep: 360 } },
+    ], custom: [
+      { key: "startAngle", label: "Start angle (deg, 0 = right)", type: "number", step: 1 },
+      { key: "sweep", label: "Sweep (deg)", type: "number", min: 10, max: 360, step: 1 },
+    ] },
     { key: "arc", label: "Arc", type: "select", options: [
       { value: "track", label: "Filled arc on a dim track" },
       { value: "fill", label: "Filled arc only" },
