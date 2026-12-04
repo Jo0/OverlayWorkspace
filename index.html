@@ -17,6 +17,7 @@
     <button id="btn-redo" class="icon" title="Redo (Ctrl+Y)">↷</button>
     <div id="status" class="status" role="status" aria-live="polite"></div>
     <nav id="header-links" class="links"></nav>
+    <button id="btn-help" title="Guide and tour">Help</button>
     <button id="btn-export" class="primary">Export overlay…</button>
   </header>
 
@@ -61,6 +62,17 @@
       <button class="icon" value="close" title="Close">✕</button>
     </form>
     <div id="export-body"></div>
+  </dialog>
+
+  <dialog id="help-dialog" class="dialog dialog-help">
+    <form method="dialog" class="dialog-head">
+      <h2>Help</h2>
+      <div class="row-inline">
+        <button type="button" id="help-tour" class="primary small">Take the tour</button>
+        <button class="icon" value="close" title="Close">✕</button>
+      </div>
+    </form>
+    <div id="help-body" class="help-body"></div>
   </dialog>
 
   <dialog id="template-dialog" class="dialog dialog-gallery">

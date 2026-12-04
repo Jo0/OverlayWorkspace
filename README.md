@@ -12,8 +12,10 @@ alpha matte that any editor (or ffmpeg) can put over your footage.
   distribute them together, and group the ones that belong together.
 - **Your own footage underneath.** Load the clip, rotate it if the camera was
   mounted upside down, and line the data up with it.
-- **Templates per kind of session.** Autocross, track day, rally stage, and
-  blank. Save your own as `.template.json` files.
+- **Templates to start from.** Autocross, track day, rally stage and blank,
+  plus layouts in the style of AiM, Garmin Catalyst and RaceChrono videos
+  (not affiliated). **New…** previews each one with your own data. Save your
+  own as `.template.json` files.
 - **Channels by role, and a picker for the rest.** Elements ask for `@speed`,
   `@throttle`, `@wheel_speed_fl`..., so a template works with any data that
   has them. The channel picker groups a file's channels by device (GPS,
@@ -90,6 +92,9 @@ untested.
 
 ## Workflow
 
+In the app, **Help** has the same steps as a guide, and a short tour of the
+screen you can start from there.
+
 1. **Load the data.** In RaceChrono Pro: open the session, Export → CSV v3,
    scope *whole session*. Load the `.csv`. Laps and fragments show in the Data
    panel.
@@ -106,8 +111,10 @@ untested.
      it. The laps found are listed before you apply them, and the lines are
      remembered for that file. Skip ticks and official results stay with
      their run numbers.
-2. **Pick the template**, then adjust it: move and resize elements on the
-   stage, fine-tune them in the inspector. With nothing selected, the
+2. **Pick the template** (**New…**), then adjust it: move and resize
+   elements on the stage, fine-tune them in the inspector. It shows each
+   element's main settings first ("Show as" switches a number, bar or dial);
+   the rest are under *More settings*. With nothing selected, the
    inspector edits the template itself: canvas size, theme, colors, fonts,
    panel shape. Save it (**Save…**) to reuse it at the next event.
    - **Theme editor:** with nothing selected, the inspector edits the theme:
@@ -307,10 +314,11 @@ startup (same-origin paths only).
 - [x] Simpler editing: "Show as" switches a value between number, bar and
       dial; dial shape presets; each element shows its main settings with
       the rest folded under "More settings"; grouped "Add element" list
-- [ ] Help: a GitHub wiki (getting started, per-logger export steps,
-      templates, extending), a built-in guide panel, and a short tour you
-      start yourself from the help menu. The tour never opens on its own,
-      not even on a first visit.
+- [x] Help: a built-in guide (**Help**, pages in `docs/guide/`) and a short
+      tour you start yourself from it. The tour never opens on its own, not
+      even on a first visit.
+- [ ] The same guide pages on the GitHub wiki, plus per-logger export steps
+      and extending
 - [ ] Dedicated importers once someone shares sample files: TrackAddict, AiM,
       RaceCapture (the generic CSV covers them meanwhile); NMEA, GoPro GPMF
       and DJI telemetry as data sources

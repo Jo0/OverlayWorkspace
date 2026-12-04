@@ -14,6 +14,7 @@ import { initStage, invalidate } from "./app/stage.js";
 import { history, loadAutosave, on, setStatus, setTemplate, state } from "./app/state.js";
 import { initTimeline } from "./app/timeline.js";
 import { openTemplateGallery } from "./app/template-gallery.js";
+import { openGuide } from "./app/guide.js";
 import { addUserTheme, builtinThemes, isBuiltin, loadUserThemes } from "./app/theme-library.js";
 
 async function fetchJson(url) {
@@ -41,6 +42,8 @@ async function loadLibrary() {
 
 function buildHeader() {
   $("#btn-new").addEventListener("click", openTemplateGallery);
+  // Help opens only when clicked: no guide or tour pops up by itself.
+  $("#btn-help").addEventListener("click", () => openGuide());
   $("#btn-open").addEventListener("click", async () => {
     const f = await pickFile(".json,application/json");
     if (!f) return;
