@@ -13,7 +13,7 @@ widgets.register({
     w: 560,
     h: 300,
     props: {
-      channel: "@speed", unit: "mph", decimals: 0, digits: 3, label: "MPH", suffix: "", align: "center", color: "text", labelColor: "muted", panel: true, labelPosition: "below", smoothing: 0,
+      channel: "@speed", unit: "mph", decimals: 0, digits: 3, label: "MPH", suffix: "", align: "center", labelAlign: "same", color: "text", labelColor: "muted", panel: true, labelPosition: "below", smoothing: 0,
       ...TAG_DEFAULTS,
     },
   },
@@ -25,8 +25,9 @@ widgets.register({
     { key: "digits", label: "Size for digits", type: "number", min: 1, max: 6, step: 1 },
     P.label,
     { key: "labelPosition", label: "Label position", type: "select", options: ["below", "above", "right", "none"] },
-    { key: "suffix", label: "Small text over a right label (e.g. the unit)", type: "text" },
+    { key: "suffix", label: "Unit text: over a right label, else small under the value's right end", type: "text" },
     P.align,
+    { key: "labelAlign", label: "Label align (above or below)", type: "select", options: ["same", "left", "center", "right"] },
     P.color("color", "Value color"),
     P.color("labelColor", "Label color"),
     ...tagProps,
@@ -62,14 +63,21 @@ widgets.register({
 
     const labelSize = hasLabel ? box.h * 0.2 : 0;
     const gap = hasLabel ? labelSize * 0.35 : 0;
-    const valueH = box.h - labelSize - gap;
+    // A unit line under the value's right end, e.g. "°F" (RaceChrono-like cards).
+    const unitSize = props.suffix ? box.h * 0.13 : 0;
+    const unitH = unitSize ? unitSize * 1.4 : 0;
+    const valueH = box.h - labelSize - gap - unitH;
     const valueTop = props.labelPosition === "above" ? box.y + labelSize + gap : box.y;
     const size = fitSize(ctx, theme, "number", sample, box.w, valueH / CAP);
-    const x = props.align === "left" ? box.x : props.align === "right" ? box.x + box.w : box.x + box.w / 2;
-    drawText(ctx, theme, text, x, valueTop + (valueH + size * CAP) / 2, { role: "number", size, color: props.color, align: props.align });
+    const xFor = (a) => (a === "left" ? box.x : a === "right" ? box.x + box.w : box.x + box.w / 2);
+    const x = xFor(props.align);
+    const base = valueTop + (valueH + size * CAP) / 2;
+    drawText(ctx, theme, text, x, base, { role: "number", size, color: props.color, align: props.align });
+    if (unitSize) drawText(ctx, theme, props.suffix, box.x + box.w, base + unitH, { role: "label", size: unitSize, color: props.labelColor, align: "right" });
     if (hasLabel) {
+      const la = props.labelAlign && props.labelAlign !== "same" ? props.labelAlign : props.align;
       const ly = props.labelPosition === "above" ? box.y + labelSize * CAP : box.y + box.h;
-      drawText(ctx, theme, props.label, x, ly, { role: "label", size: labelSize, color: props.labelColor, align: props.align });
+      drawText(ctx, theme, props.label, xFor(la), ly, { role: "label", size: labelSize, color: props.labelColor, align: la });
     }
   },
 });
@@ -79,7 +87,7 @@ export { fillTokens };
 widgets.register({
   id: "text",
   label: "Text",
-  description: "Static or templated text. Tokens: {lap} {laps} {totalLaps} {title} {track} {driver} {vehicle} {date} {day} {time} {best} {last} {bestLap} {lastLap} {value:@speed:mph:0}.",
+  description: "Static or templated text. Tokens: {lap} {laps} {totalLaps} {title} {track} {driver} {vehicle} {date} {day} {time} {best} {last} {bestLap} {lastLap} {section} {sections} {value:@speed:mph:0}.",
   defaults: { w: 900, h: 120, props: { text: "LAP {lap}/{laps}", role: "label", color: "text", align: "left", fit: true, panel: false } },
   props: [
     { key: "text", label: "Text (tokens allowed)", type: "text" },

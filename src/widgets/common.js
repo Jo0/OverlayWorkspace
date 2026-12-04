@@ -57,6 +57,9 @@ export function fillTokens(str, frame) {
     day: () => new Date(frame.t * 1000).toLocaleDateString(),
     time: () => new Date(frame.t * 1000).toLocaleTimeString(),
     state: () => (tc ? tc.state : ""),
+    // Which equal part of the lap the car is in (the template's timing sections).
+    section: () => (tc && Number.isFinite(tc.section) ? String(tc.section) : "-"),
+    sections: () => (tc && tc.sections ? String(tc.sections) : "-"),
     // Raw time (official if entered) with the results mark: "1:08.849 +2".
     lastLap: () => (tc && tc.last ? String(tc.last.number) : "-"),
     bestLap: () => (tc && tc.best ? String(tc.best.number) : "-"),

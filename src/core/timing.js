@@ -290,6 +290,9 @@ export class Timing {
       distance,
       progress,
       remaining,
+      // Which of the lap's equal parts (the template's sections) the car is in, from 1.
+      section: Number.isFinite(progress) && state === "in" ? Math.min(this.sections, Math.floor(progress * this.sections) + 1) : NaN,
+      sections: this.sections,
     };
   }
 }

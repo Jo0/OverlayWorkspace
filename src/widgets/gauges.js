@@ -104,13 +104,14 @@ widgets.register({
 widgets.register({
   id: "dial",
   label: "Dial gauge",
-  description: "A channel on an arc with ticks and a big center value: speed, RPM. Optional redline.",
+  description: "A channel on an arc with ticks and a big value: speed, RPM, throttle. Optional redline, needle and outline ring; the value can sit in the center or at the bottom.",
   defaults: {
     w: 700,
     h: 700,
     props: {
       channel: "@speed", unit: "mph", min: 0, max: 120, majorStep: 20, minorPerMajor: 4, startAngle: 135, sweep: 270,
       decimals: 0, digits: 3, label: "MPH", fill: "accent", redline: 0, redlineColor: "bad", arcWidth: 34, tickLabels: true, panel: false, smoothing: 0,
+      arc: "track", needle: false, needleColor: "bad", ring: false, ringColor: "text", valuePosition: "center", tickColor: "text", tickLabelColor: "muted", tickDivisor: 1, tickLabelSize: 11, labelSize: 13,
     },
   },
   props: [
@@ -123,11 +124,26 @@ widgets.register({
     { key: "minorPerMajor", label: "Minor ticks per major", type: "number", min: 0, max: 20, step: 1 },
     { key: "startAngle", label: "Start angle (deg, 0 = right)", type: "number", step: 1 },
     { key: "sweep", label: "Sweep (deg)", type: "number", min: 10, max: 360, step: 1 },
+    { key: "arc", label: "Arc", type: "select", options: [
+      { value: "track", label: "Filled arc on a dim track" },
+      { value: "fill", label: "Filled arc only" },
+      { value: "none", label: "No arc (ticks and needle)" },
+    ] },
     { key: "arcWidth", label: "Arc width", type: "number", min: 1, step: 1 },
     { key: "redline", label: "Redline from (0 = off)", type: "number", step: 1 },
     P.color("fill", "Arc color"),
     P.color("redlineColor", "Redline color"),
+    { key: "needle", label: "Needle", type: "bool" },
+    P.color("needleColor", "Needle color"),
+    { key: "ring", label: "Outline ring", type: "bool" },
+    P.color("ringColor", "Ring color"),
     { key: "tickLabels", label: "Tick labels", type: "bool" },
+    { key: "tickDivisor", label: "Tick labels divided by (1000 for RPM ×1000)", type: "number", min: 1, step: 1 },
+    P.color("tickColor", "Tick color"),
+    P.color("tickLabelColor", "Tick label color"),
+    { key: "tickLabelSize", label: "Tick label size (% of radius)", type: "number", min: 4, max: 30, step: 1 },
+    { key: "valuePosition", label: "Value position", type: "select", options: ["center", "bottom"] },
+    { key: "labelSize", label: "Label size (% of radius)", type: "number", min: 4, max: 40, step: 1 },
     P.decimals,
     { key: "digits", label: "Size for digits", type: "number", min: 1, max: 6, step: 1 },
     P.label,
@@ -143,13 +159,23 @@ widgets.register({
     const ang = (val) => a0 + sweep * Math.max(0, Math.min(1, (val - props.min) / span));
     const v = displayValue(frame, props.channel, props.unit, props.smoothing);
 
+    const arcMode = props.arc || "track";
+    if (props.ring) {
+      ctx.lineWidth = Math.max(2, R * 0.028);
+      ctx.strokeStyle = color(theme, props.ringColor);
+      ctx.beginPath();
+      ctx.arc(cx, cy, R + props.arcWidth / 2, 0, Math.PI * 2);
+      ctx.stroke();
+    }
     ctx.lineCap = "butt";
     ctx.lineWidth = props.arcWidth;
-    ctx.strokeStyle = color(theme, "grid");
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, a0, a0 + sweep);
-    ctx.stroke();
-    if (props.redline > props.min && props.redline < props.max) {
+    if (arcMode === "track") {
+      ctx.strokeStyle = color(theme, "grid");
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, a0, a0 + sweep);
+      ctx.stroke();
+    }
+    if (arcMode !== "none" && props.redline > props.min && props.redline < props.max) {
       ctx.strokeStyle = color(theme, props.redlineColor);
       ctx.globalAlpha *= 0.45;
       ctx.beginPath();
@@ -157,7 +183,7 @@ widgets.register({
       ctx.stroke();
       ctx.globalAlpha /= 0.45;
     }
-    if (Number.isFinite(v) && v > props.min) {
+    if (arcMode !== "none" && Number.isFinite(v) && v > props.min) {
       const over = props.redline > props.min && v >= props.redline;
       ctx.strokeStyle = color(theme, over ? props.redlineColor : props.fill);
       ctx.beginPath();
@@ -166,10 +192,11 @@ widgets.register({
     }
 
     if (props.majorStep > 0) {
-      const tickIn = R - props.arcWidth / 2 - R * 0.02;
+      // With no arc the ticks start at the arc's outer edge.
+      const tickIn = arcMode === "none" ? R + props.arcWidth / 2 - R * 0.02 : R - props.arcWidth / 2 - R * 0.02;
       const labelR = tickIn - R * 0.24;
-      const ls = R * 0.11;
-      ctx.strokeStyle = color(theme, "text");
+      const ls = R * (props.tickLabelSize || 11) / 100;
+      ctx.strokeStyle = color(theme, props.tickColor || "text");
       const minor = Math.max(0, Math.round(props.minorPerMajor));
       const step = minor ? props.majorStep / minor : props.majorStep;
       for (let k = 0, val = props.min; val <= props.max + 1e-9; k++, val = props.min + k * step) {
@@ -182,14 +209,31 @@ widgets.register({
         ctx.lineTo(cx + Math.cos(a) * (tickIn - len), cy + Math.sin(a) * (tickIn - len));
         ctx.stroke();
         if (major && props.tickLabels) {
-          drawText(ctx, theme, formatNumber(val, 0), cx + Math.cos(a) * labelR, cy + Math.sin(a) * labelR + (ls * CAP) / 2, { role: "label", size: ls, color: "muted", align: "center" });
+          drawText(ctx, theme, formatNumber(val / (props.tickDivisor || 1), 0), cx + Math.cos(a) * labelR, cy + Math.sin(a) * labelR + (ls * CAP) / 2, { role: "label", size: ls, color: props.tickLabelColor || "muted", align: "center" });
         }
       }
     }
 
-    const vs = fitSize(ctx, theme, "number", sampleNumber(props.digits, props.decimals), R * 1.0, (R * 0.42) / CAP);
-    drawText(ctx, theme, formatValue(frame, props.channel, props), cx, cy + (vs * CAP) / 2, { role: "number", size: vs, color: "text", align: "center" });
-    if (props.label) drawText(ctx, theme, props.label, cx, cy + vs * CAP / 2 + R * 0.24, { role: "label", size: R * 0.13, color: "muted", align: "center" });
+    if (props.needle && Number.isFinite(v)) {
+      const a = ang(v);
+      const r2 = R + props.arcWidth / 2 - R * 0.02;
+      const b = R * 0.03;
+      const ux = Math.cos(a), uy = Math.sin(a);
+      ctx.beginPath();
+      ctx.moveTo(cx - uy * b, cy + ux * b);
+      ctx.lineTo(cx + ux * r2, cy + uy * r2);
+      ctx.lineTo(cx + uy * b, cy - ux * b);
+      ctx.closePath();
+      ctx.fillStyle = color(theme, props.needleColor);
+      ctx.fill();
+    }
+
+    const bottom = props.valuePosition === "bottom";
+    const vs = fitSize(ctx, theme, "number", sampleNumber(props.digits, props.decimals), R * (bottom ? 0.8 : 1.0), (R * (bottom ? 0.34 : 0.42)) / CAP);
+    // Bottom: the value sits in the gap under the center, the label above the center.
+    const vy = bottom ? cy + R * 0.92 : cy + (vs * CAP) / 2;
+    drawText(ctx, theme, formatValue(frame, props.channel, props), cx, vy, { role: "number", size: vs, color: "text", align: "center" });
+    if (props.label) drawText(ctx, theme, props.label, cx, bottom ? cy - R * 0.28 : cy + vs * CAP / 2 + R * 0.24, { role: "label", size: R * (props.labelSize || 13) / 100, color: "muted", align: "center" });
   },
 });
 
@@ -203,6 +247,7 @@ widgets.register({
     props: {
       latChannel: "@lat_g", lonChannel: "@lon_g", max: 1.5, rings: 3, trail: 1.0, invertX: false, invertY: false, dot: "marker", showValue: true, panel: false, smoothing: 0,
       sideValues: false, latLabel: "LAT", lonLabel: "LON", sideDecimals: 1, sidePanel: true,
+      face: "panel", ringColor: "grid", crossDash: false, crossOverhang: 0, ringLabels: "none", ringUnit: "G",
     },
   },
   props: [
@@ -221,6 +266,16 @@ widgets.register({
     { key: "lonLabel", label: "Longitudinal label", type: "text" },
     { key: "sideDecimals", label: "Side decimals", type: "number", min: 0, max: 3, step: 1 },
     { key: "sidePanel", label: "Panel behind the side numbers", type: "bool" },
+    P.color("face", "Face (none = see-through)"),
+    P.color("ringColor", "Rings and crosshair"),
+    { key: "crossDash", label: "Dashed crosshair", type: "bool" },
+    { key: "crossOverhang", label: "Crosshair past the outer ring (% of radius)", type: "number", min: 0, max: 40, step: 1 },
+    { key: "ringLabels", label: "Ring labels", type: "select", options: [
+      { value: "none", label: "None" },
+      { value: "each", label: "Each ring (1G, 2G)" },
+      { value: "outer", label: "Outer ring only, top right" },
+    ] },
+    { key: "ringUnit", label: "Ring label unit", type: "text" },
     P.panel,
   ],
   draw(ctx, { w, h, props, theme, frame }) {
@@ -234,24 +289,45 @@ widgets.register({
       box = { x: box.x, y: box.y, w: d, h: box.h };
     }
     const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
-    const R = Math.min(box.w, box.h) / 2;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.fillStyle = color(theme, "panel");
-    ctx.fill();
-    ctx.strokeStyle = color(theme, "grid");
+    // The crosshair may run past the outer ring: shrink the rings to keep it inside the box.
+    const over = Math.max(0, Number(props.crossOverhang) || 0) / 100;
+    const R = Math.min(box.w, box.h) / 2 / (1 + over);
+    const face = props.face ?? "panel";
+    if (face && face !== "none") {
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fillStyle = color(theme, face);
+      ctx.fill();
+    }
+    ctx.strokeStyle = color(theme, props.ringColor || "grid");
     ctx.lineWidth = Math.max(1, R * 0.012);
     for (let i = 1; i <= props.rings; i++) {
       ctx.beginPath();
       ctx.arc(cx, cy, (R * i) / props.rings, 0, Math.PI * 2);
       ctx.stroke();
     }
+    const Rc = R * (1 + over);
+    if (props.crossDash) ctx.setLineDash([R * 0.05, R * 0.04]);
     ctx.beginPath();
-    ctx.moveTo(cx - R, cy);
-    ctx.lineTo(cx + R, cy);
-    ctx.moveTo(cx, cy - R);
-    ctx.lineTo(cx, cy + R);
+    ctx.moveTo(cx - Rc, cy);
+    ctx.lineTo(cx + Rc, cy);
+    ctx.moveTo(cx, cy - Rc);
+    ctx.lineTo(cx, cy + Rc);
     ctx.stroke();
+    ctx.setLineDash([]);
+    if (props.ringLabels === "each" || props.ringLabels === "outer") {
+      const ls = R * 0.12;
+      const fmt = (g) => `${formatNumber(g, Number.isInteger(g) ? 0 : 1)}${props.ringUnit || ""}`;
+      if (props.ringLabels === "each") {
+        for (let i = 1; i <= props.rings; i++) {
+          const r = (R * i) / props.rings;
+          drawText(ctx, theme, fmt((props.max * i) / props.rings), cx, cy - r - ls * 0.15, { role: "label", size: ls, color: "text", align: "center" });
+        }
+      } else {
+        // Top right, outside the ring and right-aligned to the crosshair's end.
+        drawText(ctx, theme, fmt(props.max), cx + Rc, cy - R * 0.8, { role: "number", size: ls * 1.1, color: "text", align: "right" });
+      }
+    }
 
     const sx = props.invertX ? -1 : 1, sy = props.invertY ? -1 : 1;
     const pos = (t) => {
