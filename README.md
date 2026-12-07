@@ -318,8 +318,8 @@ copies the pages over, then commit and push the wiki clone.
       white, plain condensed
 - [x] Autocross and track day templates use the car data too: sectors,
       the run/lap list, the best run as a ghost on the map, a speed
-      comparison by distance, balance over the G circle, and shift lights
-      (autocross) or a tach (track day) with the gear
+      comparison by distance, a throttle and brake trace, balance over the
+      G circle, and a tach with the gear and speed
 - [x] Overlay and alpha matte export (H.264 via WebCodecs), JSON sidecar
 - [x] VBO importer (VBOX, RaceChrono, Harry's LapTimer, TrackAddict), generic
       CSV with column mapping, laps from start/finish lines
