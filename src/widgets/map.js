@@ -4,7 +4,7 @@
 import { widgets } from "../core/registry.js";
 import { ghostTime } from "../core/runs.js";
 import { color } from "../core/theme.js";
-import { drawPanel, drawText } from "../render/draw.js";
+import { drawPanel, drawText, measureText } from "../render/draw.js";
 import { P } from "./common.js";
 
 const MAX_POINTS = 3000;
@@ -73,10 +73,14 @@ widgets.register({
     const range = scopeRange(props.scope, frame);
     if (!range) return;
 
-    const key = [props.scope, range[0], range[1], box.w, box.h, props.rotate, props.mirror, props.lineWidth, props.dotSize, props.casing, props.startMark].join("|");
+    // The legend gets its own strip under the course, kept whether or not
+    // there's a comparison yet, so the map doesn't jump when one appears.
+    const legendSize = legendSizeFor(box);
+    const legendH = props.showLegend && props.showDriven && props.drivenStyle === "delta" ? legendSize * 1.5 : 0;
+    const key = [props.scope, range[0], range[1], box.w, box.h, props.rotate, props.mirror, props.lineWidth, props.dotSize, props.casing, props.startMark, legendH].join("|");
     let m = cache.get("map");
     if (!m || m.key !== key) {
-      m = buildMap(lat, lon, range, box, props);
+      m = buildMap(lat, lon, range, { ...box, h: Math.max(1, box.h - legendH) }, props);
       m.key = key;
       cache.set("map", m);
     }
@@ -116,7 +120,7 @@ widgets.register({
       }
     }
     if (props.startMark) drawStartMark(ctx, theme, m, lat, lon, frame, range, props);
-    if (legend && props.showLegend) drawLegend(ctx, theme, box, props, legend);
+    if (legend && legendH) drawLegend(ctx, theme, box, { x: m.left, y: m.bottom, size: legendSize }, props, legend);
     if (props.ghost) drawGhost(ctx, theme, m, lat, lon, frame, props);
     const p = m.project(lat.at(t), lon.at(t));
     if (p) {
@@ -225,10 +229,14 @@ function drawStartMark(ctx, theme, m, lat, lon, frame, range, props) {
   ctx.restore();
 }
 
-function drawLegend(ctx, theme, box, props, label) {
-  const size = Math.max(14, Math.min(box.h * 0.045, 48));
-  const y = box.y + box.h - size * 0.4;
-  let x = box.x;
+const legendSizeFor = (box) => Math.max(14, Math.min(box.h * 0.045, 48));
+
+/** "vs SESSION  GAIN  LOSS", its top-left at (x, y): just under the drawn course, kept inside the box. */
+function drawLegend(ctx, theme, box, { x, y: top, size }, props, label) {
+  const width = measureText(ctx, theme, "label", size, `vs ${label}`) + size
+    + ["GAIN", "LOSS"].reduce((a, t) => a + size * 2.8 + measureText(ctx, theme, "label", size * 0.8, t), 0) - size;
+  x = Math.max(box.x, Math.min(x, box.x + box.w - width));
+  const y = top + size * 1.15;
   drawText(ctx, theme, `vs ${label}`, x, y, { role: "label", size, color: "text" });
   x += ctx.measureText(`vs ${label}`).width + size;
   for (const [text, col] of [["GAIN", props.gainColor], ["LOSS", props.lossColor]]) {
@@ -306,6 +314,9 @@ function buildMap(lat, lon, [t0, t1], box, props) {
   });
   return {
     path, xs, ys, times,
+    // Where the drawn course (line, casing and marks) ends: the legend goes under it.
+    left: ox - props.lineWidth / 2 - (props.casing || 0),
+    bottom: oy + (maxY - minY) * sc + props.lineWidth / 2 + (props.casing || 0),
     project: (la, lo) => (Number.isFinite(la) && Number.isFinite(lo) ? toScreen(raw(la, lo)) : null),
   };
 }
