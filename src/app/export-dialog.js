@@ -94,11 +94,25 @@ function scopes() {
   return out;
 }
 
-/** Ranges to export for a scope: [{ t0, t1, name }]. */
+/** The lap that overlaps [t0, t1] most, or null. */
+function mainLap(t0, t1) {
+  let best = null, most = 0;
+  for (const l of (state.session && state.session.laps) || []) {
+    const overlap = Math.min(l.end, t1) - Math.max(l.start, t0);
+    if (overlap > most) { best = l; most = overlap; }
+  }
+  return best;
+}
+
+/** Ranges to export for a scope: [{ t0, t1, name, lap? }]. lap: the run whose
+ *  times and official result go into the sidecar (CameraWorkflow's run cards). */
 function rangesFor(scope, pre, post) {
   const s = state.session, v = state.video;
   const base = sanitize(v ? v.name : (s && (s.meta.fileName || s.meta.title)) || state.template.name);
-  if (scope === "video") return [{ t0: v.clipStart, t1: v.clipStart + v.duration, name: `${base}_overlay` }];
+  if (scope === "video") {
+    const t0 = v.clipStart, t1 = v.clipStart + v.duration;
+    return [{ t0, t1, name: `${base}_overlay`, lap: mainLap(t0, t1) }];
+  }
   if (scope === "each-lap") return s.laps.map((l) => ({ t0: l.start - pre, t1: l.end + post, name: `${base}_lap${l.number}_overlay`, lap: l }));
   if (scope.startsWith("lap:")) {
     const l = s.laps.find((x) => `lap:${x.number}` === scope);
