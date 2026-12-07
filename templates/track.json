@@ -3,26 +3,42 @@
   "id": "track",
   "name": "Track day",
   "sessionType": "track",
-  "description": "Continuous laps over a whole fragment. Lap timer with last/best, deltas against the session best, best so far and theoretical best, speed dial, RPM bar, track map.",
+  "description": "Continuous laps over a whole fragment. Lap timer and the laps so far down the left; deltas and three sectors along the top; track map with the best lap as a ghost. Bottom: a tach with the gear and speed, pedals, oil and water temperatures, a speed comparison with the best lap by distance, and the car's balance (understeer/oversteer) over the G circle.",
   "canvas": { "width": 3840, "height": 2160 },
   "theme": "default",
   "timing": { "comparison": "best" },
   "elements": [
-    { "id": "timer", "type": "laptimer", "name": "Lap timer", "x": 110, "y": 100, "w": 1100, "h": 430, "anchor": "tl",
+    { "id": "timer", "type": "laptimer", "name": "Lap timer", "x": 80, "y": 70, "w": 760, "h": 400, "anchor": "tl",
       "props": { "title": "LAP {lap}", "showLast": true, "showBest": true } },
-    { "id": "deltas", "type": "deltas", "name": "Deltas", "x": 1320, "y": 100, "w": 1200, "h": 430, "anchor": "tc",
+    { "id": "laps", "type": "laplist", "name": "Laps", "x": 80, "y": 500, "w": 640, "h": 420, "anchor": "tl",
+      "props": { "title": "LAPS", "rowLabel": "LAP {n}", "show": "so-far", "maxRows": 5, "decimals": 3, "showDelta": true } },
+
+    { "id": "deltas", "type": "deltas", "name": "Deltas", "x": 1240, "y": 70, "w": 1160, "h": 400, "anchor": "tc",
       "props": { "showSession": true, "sessionLabel": "Δ SESSION", "showBest": true, "bestLabel": "Δ BEST", "showTheo": true, "theoLabel": "Δ THEO", "decimals": 2, "range": 2 } },
-    { "id": "map", "type": "trackmap", "name": "Track map", "x": 2880, "y": 90, "w": 860, "h": 860, "anchor": "tr",
-      "props": { "scope": "lap" } },
-    { "id": "speed", "type": "dial", "name": "Speed", "x": 110, "y": 1340, "w": 720, "h": 720, "anchor": "bl",
-      "props": { "channel": "@speed", "unit": "mph", "min": 0, "max": 140, "majorStep": 20, "label": "MPH" } },
-    { "id": "throttle", "type": "bar", "name": "Throttle", "x": 870, "y": 1700, "w": 110, "h": 360, "anchor": "bl",
-      "props": { "channel": "@throttle", "label": "THR", "fill": "good" } },
-    { "id": "brake", "type": "bar", "name": "Brake", "x": 1010, "y": 1700, "w": 110, "h": 360, "anchor": "bl",
-      "props": { "channel": "@brake", "label": "BRK", "fill": "bad" } },
-    { "id": "rpm", "type": "bar", "name": "RPM", "x": 1420, "y": 1950, "w": 1000, "h": 110, "anchor": "bc",
-      "props": { "channel": "@rpm", "unit": "rpm", "min": 0, "max": 7500, "orientation": "horizontal", "label": "RPM", "fill": "accent", "segments": 20, "showValue": true } },
-    { "id": "g", "type": "gcircle", "name": "G-force", "x": 3240, "y": 1460, "w": 500, "h": 500, "anchor": "br",
-      "props": { "max": 1.5, "smoothing": 0.3 } }
+    { "id": "sectors", "type": "sectors", "name": "Sectors", "x": 1240, "y": 500, "w": 1160, "h": 200, "anchor": "tc",
+      "props": { "count": 3, "label": "S{n}", "decimals": 2, "showDelta": true } },
+
+    { "id": "map", "type": "trackmap", "name": "Track map", "x": 2960, "y": 70, "w": 800, "h": 720, "anchor": "tr",
+      "props": { "scope": "lap", "lineWidth": 12, "dotSize": 24, "ghost": true, "startMark": true } },
+
+    { "id": "tach", "type": "tach", "name": "Tach, gear and speed", "x": 80, "y": 1400, "w": 680, "h": 680, "anchor": "bl",
+      "props": { "rpmChannel": "@rpm", "max": 8000, "redline": 7400, "gearChannel": "@gear", "speedChannel": "@speed", "unit": "mph", "speedLabel": "MPH" } },
+    { "id": "throttle", "type": "bar", "name": "Throttle", "x": 800, "y": 1720, "w": 120, "h": 360, "anchor": "bl",
+      "props": { "channel": "@throttle", "min": 0, "max": 100, "label": "THR", "fill": "good" } },
+    { "id": "brake", "type": "bar", "name": "Brake", "x": 960, "y": 1720, "w": 120, "h": 360, "anchor": "bl",
+      "props": { "channel": "@brake", "min": 0, "max": 100, "label": "BRK", "fill": "bad" } },
+
+    { "id": "oil", "type": "readout", "name": "Oil temp", "x": 2700, "y": 1780, "w": 440, "h": 140, "anchor": "br",
+      "props": { "channel": "@oil_temp", "unit": "°F", "decimals": 0, "digits": 3, "label": "OIL", "suffix": "°F", "labelPosition": "right", "align": "right" } },
+    { "id": "water", "type": "readout", "name": "Water temp", "x": 2700, "y": 1940, "w": 440, "h": 140, "anchor": "br",
+      "props": { "channel": "@coolant_temp", "unit": "°F", "decimals": 0, "digits": 3, "label": "WATER", "suffix": "°F", "labelPosition": "right", "align": "right" } },
+
+    { "id": "compare", "type": "distgraph", "name": "Speed vs best lap", "x": 1240, "y": 1780, "w": 1360, "h": 300, "anchor": "bc",
+      "props": { "channel": "@speed", "unit": "mph", "compare": "session", "runLabel": "LAP {n}", "showDelta": true } },
+
+    { "id": "balance", "type": "balance", "name": "Balance", "x": 3260, "y": 1440, "w": 500, "h": 110, "anchor": "br",
+      "props": { "range": 20 } },
+    { "id": "g", "type": "gcircle", "name": "G-force", "x": 3260, "y": 1580, "w": 500, "h": 500, "anchor": "br",
+      "props": { "max": 1.5, "rings": 3, "trail": 1, "smoothing": 0.3 } }
   ]
 }

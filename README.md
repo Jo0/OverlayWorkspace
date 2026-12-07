@@ -312,6 +312,10 @@ copies the pages over, then commit and push the wiki clone.
       popular loggers' videos (AiM, Garmin Catalyst, RaceChrono; not
       affiliated); themes: default, broadcast, minimal, light cards, clean
       white, plain condensed
+- [x] Autocross and track day templates use the car data too: sectors,
+      the run/lap list, the best run as a ghost on the map, a speed
+      comparison by distance, balance over the G circle, and shift lights
+      (autocross) or a tach (track day) with the gear
 - [x] Overlay and alpha matte export (H.264 via WebCodecs), JSON sidecar
 - [x] VBO importer (VBOX, RaceChrono, Harry's LapTimer, TrackAddict), generic
       CSV with column mapping, laps from start/finish lines
@@ -321,8 +325,8 @@ copies the pages over, then commit and push the wiki clone.
 - [x] Help: a built-in guide (**Help**, pages in `docs/guide/`) and a short
       tour you start yourself from it. The tour never opens on its own, not
       even on a first visit.
-- [ ] The same guide pages on the GitHub wiki, plus per-logger export steps
-      and extending
+- [x] The same guide pages on the [GitHub wiki](https://github.com/Jo0/OverlayWorkspace/wiki)
+- [ ] Wiki pages for each logger's export steps, and for extending
 - [ ] Dedicated importers once someone shares sample files: TrackAddict, AiM,
       RaceCapture (the generic CSV covers them meanwhile); NMEA, GoPro GPMF
       and DJI telemetry as data sources
@@ -345,8 +349,8 @@ copies the pages over, then commit and push the wiki clone.
       label inside, G circle with lateral/longitudinal numbers, track map
       outline and start/finish mark; tachometer cluster (RPM needle, gear,
       speed)
-- [ ] Gear: the BRZ's packed CAN frame gains it in the next firmware (0 =
-      neutral, 1-6); shift lights show it once a session has a `gear` channel
+- [x] Gear from a `gear` channel (0 = neutral), shown by the shift lights and
+      the tach; tested on a RaceChrono session with gear from the CAN bus
 - [ ] Tire pressure (TPMS) and infrared tire temperature data: the wheels
       element and roles are ready, waiting on a sensor and a sample file
 - [ ] Logo tint: recolor a one-colour logo to a theme color, so it follows
