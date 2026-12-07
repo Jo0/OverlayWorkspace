@@ -10,6 +10,7 @@
 // stripes with inner toward the car's center line.
 
 import { widgets } from "../core/registry.js";
+import { hasChannel } from "../core/needs.js";
 import { cornerRef } from "../core/channel-list.js";
 import { color } from "../core/theme.js";
 import { calibrateWheels, wheelSlipAt, WHEEL_CORNERS } from "../core/wheels.js";
@@ -108,8 +109,13 @@ widgets.register({
     const anyTemp = WHEEL_CORNERS.some((c) => Number.isFinite(corners[c].temp));
     const fillBy = props.fill === "auto" ? (anyTemp ? "temp" : "slip") : props.fill;
 
-    // Layout: text columns either side when anything is written there.
-    const showText = props.wheelText !== "none" || props.pressureChannel || props.tempChannel || props.tempZoneChannel;
+    // Layout: text columns either side only when the data gives them
+    // something to write (or sample tire data stands in for it), so tire
+    // channels the data doesn't have don't squeeze the car.
+    const has = (ref) => !!ref && hasChannel(frame.session, ref);
+    const showText = (props.wheelText !== "none" && has(props.wheelChannel))
+      || has(props.pressureChannel) || has(props.tempChannel) || has(props.tempZoneChannel)
+      || (sample && !!(props.pressureChannel || props.tempChannel || props.tempZoneChannel));
     const colW = showText ? box.w * 0.27 : 0;
     const car = { x: box.x + colW, y: box.y, w: box.w - 2 * colW, h: box.h };
     // A car from above is about twice as long as wide; the tires stick out
