@@ -474,7 +474,7 @@ function buildLayers() {
     const up = h("button", { class: "icon", title: "Bring forward", onclick: (e) => { e.stopPropagation(); reorder(el.id, 1, true); } }, "▲");
     const down = h("button", { class: "icon", title: "Send backward", onclick: (e) => { e.stopPropagation(); reorder(el.id, -1, true); } }, "▼");
     list.append(h("li", { class: `${el.group ? "in-group " : ""}${sel.has(el.id) ? "sel" : ""}`, onclick: (e) => pick(e, [el.id], true) },
-      eye, h("span", { class: "layer-name" }, el.name, el.locked ? " 🔒" : ""), h("span", { class: "muted small" }, el.type), up, down));
+      eye, h("span", { class: "layer-name" }, el.name, el.locked ? " 🔒" : ""), h("span", { class: "muted small" }, el.fallbackFor ? `${el.type} · stand-in` : el.type), up, down));
   }
   root.append(list);
   if (state.selection.length > 1 || seenGroups.size) {

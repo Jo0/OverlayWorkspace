@@ -3,6 +3,7 @@
 // dragging and resizing elements with exact design-pixel coordinates.
 
 import { makeFrame } from "../core/frame.js";
+import { idleStandIn, leftOutIds } from "../core/needs.js";
 import { Renderer } from "../render/renderer.js";
 import { $ } from "./dom.js";
 import { bounds, expandToGroups, scaleInto } from "../core/arrange.js";
@@ -46,6 +47,15 @@ export function initStage() {
   ui.addEventListener("pointermove", onHover);
   window.addEventListener("keydown", onKey);
   requestAnimationFrame(loop);
+}
+
+/** Whether an element is on the canvas to click, outline and snap to: not
+ *  hidden, and not a stand-in that isn't standing in right now (pick those
+ *  from Layers; selected, one shows faint). */
+function canvasFilter() {
+  const leftOut = leftOutIds(state.template, state.session);
+  const sel = new Set(state.selection);
+  return (el) => !el.hidden && (sel.has(el.id) || !idleStandIn(el, leftOut));
 }
 
 export function invalidate() {
@@ -115,7 +125,7 @@ function loop() {
 
 function draw() {
   const frame = makeFrame(state.session, state.timing, state.time, renderer.cache);
-  renderer.render(octx, { template: state.template, theme: state.theme, frame, width: overlay.width, height: overlay.height, missing: "dim" });
+  renderer.render(octx, { template: state.template, theme: state.theme, frame, width: overlay.width, height: overlay.height, missing: "dim", show: new Set(state.selection) });
   drawUi();
 }
 
@@ -171,8 +181,9 @@ function drawUi() {
   const multi = sel.size > 1;
   const hover = hoverId && t.elements.find((e) => e.id === hoverId);
   const hoverGroup = hover && hover.group && !sel.has(hover.id) ? hover.group : null;
+  const shown = canvasFilter();
   for (const el of t.elements) {
-    if (el.hidden) continue;
+    if (!shown(el)) continue;
     const r = rectOf(el);
     const isSel = sel.has(el.id);
     uctx.strokeStyle = isSel ? (multi ? "rgba(77,163,255,0.75)" : "#4da3ff")
@@ -253,9 +264,10 @@ function pointerPos(e) {
 
 function hitElement(p) {
   const els = state.template.elements;
+  const shown = canvasFilter();
   for (let i = els.length - 1; i >= 0; i--) {
     const el = els[i];
-    if (el.hidden) continue;
+    if (!shown(el)) continue;
     const r = rectOf(el);
     if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) return el;
   }
@@ -367,8 +379,9 @@ function smartGuides(r, exclude, e) {
   const tol = 8 / scale;
   const t = state.template;
   const xs = [0, t.canvas.width / 2, t.canvas.width], ys = [0, t.canvas.height / 2, t.canvas.height];
+  const shown = canvasFilter();
   for (const o of t.elements) {
-    if (exclude.has(o.id) || o.hidden) continue;
+    if (exclude.has(o.id) || !shown(o)) continue;
     xs.push(o.x, o.x + o.w / 2, o.x + o.w);
     ys.push(o.y, o.y + o.h / 2, o.y + o.h);
   }
@@ -403,8 +416,9 @@ function onMarqueeMove(e) {
   marquee.rect = { x: Math.min(p.x, p0.x) / scale, y: Math.min(p.y, p0.y) / scale, w: Math.abs(p.x - p0.x) / scale, h: Math.abs(p.y - p0.y) / scale };
   // Everything the box touches (visible, unlocked), with whole groups.
   const r = marquee.rect;
+  const shown = canvasFilter();
   const hit = state.template.elements
-    .filter((el) => !el.hidden && !el.locked && el.x < r.x + r.w && el.x + el.w > r.x && el.y < r.y + r.h && el.y + el.h > r.y)
+    .filter((el) => shown(el) && !el.locked && el.x < r.x + r.w && el.x + el.w > r.x && el.y < r.y + r.h && el.y + el.h > r.y)
     .map((el) => el.id);
   setSelection([...marquee.base, ...expandToGroups(state.template, hit)]);
   dirty = true;
@@ -429,7 +443,8 @@ function onKey(e) {
   if (mod && key === "y") { e.preventDefault(); history.redo(); return; }
   if (mod && key === "a" && state.template) {
     e.preventDefault();
-    setSelection(state.template.elements.filter((el) => !el.hidden && !el.locked).map((el) => el.id));
+    const shown = canvasFilter();
+    setSelection(state.template.elements.filter((el) => shown(el) && !el.locked).map((el) => el.id));
     return;
   }
   const els = selectedElements();

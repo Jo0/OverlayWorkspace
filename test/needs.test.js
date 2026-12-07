@@ -108,6 +108,14 @@ test("stand-ins: drawn only while the element they stand in for is left out", ()
     assert.deepEqual(render(withRpm), ["tach"]);
     assert.deepEqual(render(null), ["tach"], "nothing loaded: the template as designed");
     assert.deepEqual(render(gpsOnly, { hideMissing: false }), ["tach"]);
+    // The editor: an idle stand-in isn't drawn over the element it stands in for, unless selected.
+    const dim = (show) => {
+      drawn.length = 0;
+      new Renderer().render(ctx, { template: tpl, theme: {}, frame: { session: withRpm }, width: 100, height: 100, missing: "dim", show });
+      return [...drawn];
+    };
+    assert.deepEqual(dim(new Set()), ["tach"]);
+    assert.deepEqual(dim(new Set(["speed"])), ["tach", "speed"]);
   } finally {
     widgets.get("tach").draw = real.tach;
     widgets.get("readout").draw = real.readout;

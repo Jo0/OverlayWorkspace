@@ -4,6 +4,7 @@
 // export instead of sitting there as an empty box.
 
 import { VIRTUAL_CHANNELS } from "./frame.js";
+import { widgets } from "./registry.js";
 
 const CORNERS = ["fl", "fr", "rl", "rr"];
 const ZONES = ["inner", "middle", "outer"];
@@ -30,6 +31,23 @@ export function neededRefs(def, props) {
     : Array.isArray(def.needs) ? def.needs
     : def.props && def.props.some((p) => p.key === "channel") ? ["channel"] : [];
   return keys.map((k) => props[k]).filter((ref) => typeof ref === "string" && ref.trim());
+}
+
+/** Ids of the template's elements left out for lack of data (none when the
+ *  template keeps them, or nothing is loaded). */
+export function leftOutIds(template, session) {
+  const out = new Set();
+  if (!session || !template || template.hideMissing === false) return out;
+  for (const el of template.elements) {
+    const def = widgets.get(el.type);
+    if (!el.hidden && def && lacksData(def, el.props, session)) out.add(el.id);
+  }
+  return out;
+}
+
+/** A stand-in (`fallbackFor`) whose element is shown, so it isn't. */
+export function idleStandIn(el, leftOut) {
+  return !!el.fallbackFor && !leftOut.has(el.fallbackFor);
 }
 
 /** True when data is loaded and has none of the channels the element needs. */
