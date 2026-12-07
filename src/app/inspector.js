@@ -5,6 +5,7 @@
 
 import { ALIGN_EDGES, align, bounds, distribute, groupMembers, normalizeGroups, scaleInto, units } from "../core/arrange.js";
 import { cornerRef } from "../core/channel-list.js";
+import { lacksData } from "../core/needs.js";
 import { shapes, widgets } from "../core/registry.js";
 import { ROLES } from "../core/session.js";
 import { ANCHORS } from "../core/template.js";
@@ -63,6 +64,18 @@ function build() {
 
 // ── Element ──────────────────────────────────────────────────────────────────
 
+/** "Stand-in for": show this element only while another is left out for lack of data. */
+function fallbackRow(el) {
+  const others = state.template.elements.filter((e) => e.id !== el.id && !e.fallbackFor);
+  if (!others.length && !el.fallbackFor) return null;
+  const options = [{ value: "", label: "Nothing (always shown)" }, ...others.map((e) => ({ value: e.id, label: e.name || e.id }))];
+  return row("Stand-in for", selectInput(options, el.fallbackFor || "", (v) => {
+    if (v) el.fallbackFor = v;
+    else delete el.fallbackFor;
+    changed(el);
+  }, true), "Shown only when that element is left out because the data has no channel for it: a speed number where the tach would be, with GPS-only data. In the editor it's drawn faint otherwise.");
+}
+
 /** "Show as": swap a one-channel element between number, bar and dial, keeping what it shows. */
 function showAsRow(el) {
   if (!SHOW_AS.some((o) => o.type === el.type)) return null;
@@ -84,6 +97,16 @@ function buildElement(el) {
       h("h2", {}, def ? def.label : el.type),
       def && def.description ? h("p", { class: "muted small" }, def.description) : null),
   );
+  if (el.fallbackFor) {
+    const target = state.template.elements.find((e) => e.id === el.fallbackFor);
+    root.append(h("p", { class: "hint" }, target
+      ? `Stands in for "${target.name || target.id}": shown only while that one is left out because the data has no channel for it. Change it under Position and size.`
+      : "Stands in for an element that's no longer in the template, so it's never shown. Change it under Position and size."));
+  }
+  if (state.template.hideMissing !== false && lacksData(def, el.props, state.session)) {
+    root.append(h("p", { class: "hint note-missing" },
+      "The loaded data has no channel for this element, so it's drawn faint here and left out of the export. Pick a channel it has, or turn off \"Leave out elements without data\" under Template details (click an empty spot on the canvas)."));
+  }
 
   // What it shows first; the rest folds away.
   if (def && def.props) {
@@ -114,6 +137,7 @@ function buildElement(el) {
     h("div", { class: "grid-2" },
       row("Rotation °", numberInput(el.rotation, { step: 1 }, (v) => { el.rotation = v; changed(el); })),
       row("Opacity", numberInput(el.opacity, { step: 0.05, min: 0, max: 1 }, (v) => { el.opacity = Math.min(1, Math.max(0, v)); changed(el); }))),
+    fallbackRow(el),
     arrangeSection([el]),
   ));
 
@@ -437,6 +461,8 @@ function buildTemplate() {
     h("div", { class: "grid-2" },
       row("Canvas width", numberInput(t.canvas.width, { step: 1, min: 16, lazy: true }, (v) => { t.canvas.width = Math.round(v); commit(); })),
       row("Canvas height", numberInput(t.canvas.height, { step: 1, min: 16, lazy: true }, (v) => { t.canvas.height = Math.round(v); commit(); }))),
+    row("Leave out elements without data", checkbox(t.hideMissing !== false, (v) => { t.hideMissing = v; commit(); }),
+      "An element whose channel the loaded data doesn't have (a tach or temperatures with GPS-only data) is left out of the export and drawn faint in the editor, so one template suits data with and without the car's CAN channels."),
     row("Sections per lap", numberInput(t.timing.sections ?? 10, { step: 1, min: 1, max: 500, lazy: true }, (v) => {
       t.timing.sections = Math.max(1, Math.round(v));
       timingChanged();

@@ -247,6 +247,7 @@ widgets.register({
 
 widgets.register({
   id: "gcircle",
+  needs: ["latChannel", "lonChannel"],
   label: "G-force circle",
   description: "Lateral vs. longitudinal G as a dot in rings, with a fading trail.",
   defaults: {

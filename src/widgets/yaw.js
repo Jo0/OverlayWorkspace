@@ -112,6 +112,7 @@ function measure(ctx, theme, text, size) {
 
 widgets.register({
   id: "yaw",
+  needs: ["yawChannel"],
   label: "Rotation (yaw rate)",
   description: "The car from above with an arrow around it showing how fast it's rotating, a thin arc for what the steering asks for, and the arrow colored by balance (understeer or oversteer). Needs a yaw rate channel; steering angle adds the target and colors.",
   defaults: {

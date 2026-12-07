@@ -115,7 +115,7 @@ function loop() {
 
 function draw() {
   const frame = makeFrame(state.session, state.timing, state.time, renderer.cache);
-  renderer.render(octx, { template: state.template, theme: state.theme, frame, width: overlay.width, height: overlay.height });
+  renderer.render(octx, { template: state.template, theme: state.theme, frame, width: overlay.width, height: overlay.height, missing: "dim" });
   drawUi();
 }
 

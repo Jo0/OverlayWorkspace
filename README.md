@@ -21,6 +21,10 @@ alpha matte that any editor (or ffmpeg) can put over your footage.
   has them. The channel picker groups a file's channels by device (GPS,
   calculated, CAN bus), shows each one's value and range, and keeps GPS
   quality, link diagnostics and channels that never change out of the way.
+- **One template for GPS-only and car data.** An element whose channel your
+  file doesn't have (a tach without RPM, temperatures, the balance meter) is
+  left out of the export, and another element can stand in for it, like a
+  speed number in place of the tach.
 - **Smoothing per element.** Gauges, the G circle and trace lines can average
   a jittery channel (the car's own accelerometer) over a set time, centered
   so it isn't delayed.
@@ -349,6 +353,8 @@ copies the pages over, then commit and push the wiki clone.
       label inside, G circle with lateral/longitudinal numbers, track map
       outline and start/finish mark; tachometer cluster (RPM needle, gear,
       speed)
+- [x] Elements the data has no channel for are left out of the export (faint
+      in the editor), with stand-ins: one template suits GPS-only and CAN data
 - [x] Gear from a `gear` channel (0 = neutral), shown by the shift lights and
       the tach; tested on a RaceChrono session with gear from the CAN bus
 - [ ] Tire pressure (TPMS) and infrared tire temperature data: the wheels

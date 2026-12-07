@@ -20,6 +20,7 @@ function seriesProps(n, channel, colorRef, label, min, max, unit) {
 
 widgets.register({
   id: "trace",
+  needs: ["ch1", "ch2", "ch3"],
   label: "Trace graph (throttle/brake…)",
   description: "Up to three channels as lines scrolling across the last few seconds, e.g. throttle and brake inputs. Each line has its own channel, color, range and label; leave a channel empty to turn that line off.",
   defaults: {

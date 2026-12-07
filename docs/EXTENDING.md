@@ -123,6 +123,11 @@ widgets.register({
   // The others sit under "More settings"; without `basic` all of them show.
   category: "Numbers and gauges",
   basic: ["channel", "panel"],
+  // Optional: the channel props it can't do without. When the loaded data has
+  // none of them, the element is left out of the export (drawn faint in the
+  // editor). Default: its "channel" prop if it has one. A tach lists only
+  // ["rpmChannel"]: a gear hub or speed number alone isn't worth showing.
+  needs: ["channel"],
   // Optional: return a Promise that resolves when assets are ready (export waits for it).
   prepare(element) {},
   draw(ctx, { w, h, props, theme, frame, element, cache }) {
@@ -273,6 +278,7 @@ Font notes:
   "themeOverrides": { "colors": { "accent": "#00B7FF" } },  // optional
   "themeData": { ... },        // written on save when "theme" is one of the user's own themes: a full copy, so the file opens elsewhere
   "timing": { "comparison": "best", "sections": 10 },  // "best", "theoretical" or a lap number; sections: parts per lap for "theoretical"
+  "hideMissing": true,         // default: leave out elements whose channels the data doesn't have
   "groups": { "g1": { "name": "Speed and pedals" } },  // optional, see below
   "elements": [
     {
@@ -282,7 +288,8 @@ Font notes:
       "rotation": 0, "opacity": 1,
       "props": { "channel": "@speed", "unit": "mph", "label": "MPH" },
       "style": { "panel": { "shape": "pill" } },  // optional per-element theme override
-      "group": "g1"            // optional: a key of "groups"
+      "group": "g1",           // optional: a key of "groups"
+      "fallbackFor": "tach"    // optional: shown only while element "tach" is left out for lack of data
     }
   ]
 }

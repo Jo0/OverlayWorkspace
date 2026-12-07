@@ -19,6 +19,20 @@ With nothing selected, the right-hand panel edits the template itself: its
 name and what deltas compare against, and under *Template details* the
 canvas size and sections per lap.
 
+### Elements without data
+
+A template can show more than your file has: a tach, oil temperature or the
+balance meter need the car's own data (CAN bus or OBD), which a GPS-only
+lap timer doesn't record. Such an element is left out of the export and
+drawn faint in the editor, with a note when you select it, so one template
+suits both kinds of data. To keep every element anyway, untick **Leave out
+elements without data** under *Template details*.
+
+An element can **stand in** for another (*Position and size* → *Stand-in
+for*): it's shown only while that one is left out. The Track day template
+uses this for a plain speed number where the tach would be when there's no
+RPM.
+
 ## Themes
 
 With nothing selected, pick a theme and change its parts:

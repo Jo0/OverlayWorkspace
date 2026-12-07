@@ -31,6 +31,8 @@ export function normalizeTemplate(t) {
     theme: t.theme || "default",
     themeOverrides: t.themeOverrides || null,
     timing: { comparison: "best", ...(t.timing || {}) },
+    // Leave out elements the loaded data has no channel for (core/needs.js).
+    hideMissing: t.hideMissing !== false,
     groups: t.groups && typeof t.groups === "object" ? JSON.parse(JSON.stringify(t.groups)) : {},
     elements: [],
   };
@@ -54,6 +56,8 @@ export function normalizeTemplate(t) {
       props: { ...(d.props || {}), ...(raw.props || {}) },
       style: raw.style || null,
       ...(raw.group ? { group: String(raw.group) } : {}),
+      // Shown only while that element is left out for lack of data (render/renderer.js).
+      ...(raw.fallbackFor ? { fallbackFor: String(raw.fallbackFor) } : {}),
     });
   }
   normalizeGroups(out);
@@ -99,6 +103,7 @@ export function serializeTemplate(t) {
         if (o.rotation === 0) delete o.rotation;
         if (o.opacity === 1) delete o.opacity;
         if (!o.group) delete o.group;
+        if (!o.fallbackFor) delete o.fallbackFor;
         return o;
       }),
       groups: t.groups && Object.keys(t.groups).length ? t.groups : undefined,

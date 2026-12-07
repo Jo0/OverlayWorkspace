@@ -154,6 +154,7 @@ ul.layers li.in-group { padding-left: 28px; }
 .field.check { display: flex; align-items: center; gap: 8px; }
 .hint { color: var(--muted); font-size: 11px; }
 .hint.error { color: var(--err); }
+.hint.note-missing { color: var(--warn); font-size: 12px; margin: 0 0 8px; padding: 6px 8px; border: 1px solid var(--warn); border-radius: 4px; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
 .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .insp-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }

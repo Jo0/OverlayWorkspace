@@ -10,6 +10,7 @@ import { P, displayValue } from "./common.js";
 
 widgets.register({
   id: "tach",
+  needs: ["rpmChannel"],
   label: "Tachometer cluster (RPM, gear, speed)",
   description: "RPM needle and rim on a dial face, the gear big in the center, speed and RPM as numbers. Ticks can be labelled in thousands. Without a gear channel the hub shows a dash.",
   defaults: {

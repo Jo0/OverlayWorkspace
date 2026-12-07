@@ -28,6 +28,7 @@ const SAMPLE = {
 
 widgets.register({
   id: "wheels",
+  needs: ["wheelChannel", "pressureChannel", "tempChannel", "tempZoneChannel"],
   label: "Wheels and tires",
   description: "The car from above: each tire colored by wheelspin or lockup (from per-wheel speeds), or by tire temperature, with tire temperature, pressure and slip next to each corner. Tire data shows once a session has it; per-corner channels use {c} for fl, fr, rl, rr.",
   defaults: {
