@@ -5,7 +5,7 @@ burned in. For each range you get three files:
 
 - `name.mp4`: the overlay on black;
 - `name_alpha.mp4`: the matte (white = visible);
-- `name.overlay.json`: when the overlay starts, in the data and in the clip.
+- `name.overlay.json`: when the overlay starts, in the data and in the clip, and the run it shows (GPS time and any official result you entered), for the run's title card.
 
 ## What to export
 
